@@ -77,7 +77,7 @@ scripts/                  start_lab.sh(빌드+서버+터널), install_cloudflare
   YAML에서 키 이름 `on`/`off`/`yes`/`no`는 true/false로 읽히니 쓰지 않는다.
 
 ## 서비스 UI 작업할 때 알아 둘 것
-- 날짜 선택 `WhenPicker.tsx`: 오늘~13일 뒤는 칸(예보), 그보다 먼 날은 "더 먼 날짜" 달력(1년 뒤까지, 작년 같은 날 날씨). 서버 `MAX_DAYS_AHEAD = 366`.
+- 날짜 선택 `WhenPicker.tsx`: 오늘~13일 뒤는 칸(예보), 그 밖은 "다른 날짜" 달력(1년 전~1년 뒤: 지난 날 = 실제 기록, 2주 넘는 미래 = 작년 같은 날 날씨). 시각 제한 없음. 서버 `MAX_DAYS_BACK`·`MAX_DAYS_AHEAD` = 366.
 - 결과 화면(`ResultScreen`·`ForecastImage`): 생성 15~20초 동안 경과 초·단계 표시, 예상 이미지는 자르지 않고 전체 표시(남는 곳은 같은 사진 흐리게), 날씨 근거 한 줄(`basis`: forecast·record·last_year).
 - `/api/forecast` 응답에 `basis`, `lamps`가 있다. 오류는 사용자용 문장(크레딧 소진 503, 한도 429, 자료 없음 422).
 - 스팟 소개 사진(`public/images`, 관광공사 사진)은 예상 이미지의 기준 사진(`server/base_photos`)과 찍은 자리가 다르다(특히 장미광장·나홀로나무).

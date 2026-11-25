@@ -4,16 +4,12 @@ const WEEKDAYS = ['일', '월', '화', '수', '목', '금', '토'];
 const HOURS = Array.from({ length: 16 }, (_, i) => i + 6); // 06~21시
 // 오늘부터 2주는 기상 예보로 만든다(칸으로 고름). 그보다 먼 날은 작년 같은 날 날씨로 계절감을 보여 준다(달력으로 고름).
 const DAYS_AHEAD = 13;
-const FAR_MAX_DAYS = 365;
+// 칸 밖의 날짜는 달력으로: 1년 전(실제 날씨 기록) ~ 1년 뒤(작년 같은 날 날씨)
+const FAR_DAYS = 365;
 
 function dateKey(d: Date) {
   const p = (n: number) => String(n).padStart(2, '0');
   return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}`;
-}
-
-// 오늘이면 이미 지난 시각은 고를 수 없다
-function isPastHour(today: Date, date: string, hour: number) {
-  return date === dateKey(today) && hour < today.getHours();
 }
 
 interface Props {
@@ -30,13 +26,15 @@ export function WhenPicker({ today, date, hour, onChange }: Props) {
   });
 
   const pickDate = (key: string) => {
-    onChange(key, hour !== null && isPastHour(today, key, hour) ? null : hour);
+    onChange(key, hour);
   };
 
   const offset = (n: number) => dateKey(new Date(today.getFullYear(), today.getMonth(), today.getDate() + n));
-  const farMin = offset(DAYS_AHEAD + 1);
-  const farMax = offset(FAR_MAX_DAYS);
-  const isFar = date !== null && date >= farMin;
+  const farMin = offset(-FAR_DAYS);
+  const farMax = offset(FAR_DAYS);
+  const todayKey = offset(0);
+  const isPast = date !== null && date < todayKey;
+  const isFar = date !== null && (isPast || date > offset(DAYS_AHEAD));
 
   return (
     <div className={styles.picker}>
@@ -59,7 +57,7 @@ export function WhenPicker({ today, date, hour, onChange }: Props) {
         </div>
         <label className={styles.far} data-active={isFar || undefined}>
           <span>
-            <b>더 먼 날짜</b> · 1년 뒤까지
+            <b>다른 날짜</b> · 1년 전 ~ 1년 뒤
           </span>
           <input
             type="date"
@@ -70,9 +68,11 @@ export function WhenPicker({ today, date, hour, onChange }: Props) {
           />
         </label>
         <p className={styles.hint}>
-          {isFar
-            ? '2주보다 먼 날짜는 예보가 없어, 작년 같은 날의 실제 날씨로 계절 분위기를 보여 줘요.'
-            : '2주 안은 기상 예보로, 그보다 먼 날짜는 작년 같은 날 날씨로 만들어요.'}
+          {isPast
+            ? '지난 날짜는 그날의 실제 날씨 기록으로 만들어요.'
+            : isFar
+              ? '2주보다 먼 날짜는 예보가 없어, 작년 같은 날의 실제 날씨로 계절 분위기를 보여 줘요.'
+              : '2주 안은 기상 예보로 만들어요. 지난 날짜는 실제 날씨 기록, 2주보다 먼 날짜는 작년 같은 날 날씨로 만들어요.'}
         </p>
       </fieldset>
 
@@ -80,7 +80,6 @@ export function WhenPicker({ today, date, hour, onChange }: Props) {
         <legend className={`label ${styles.legend}`}>시간</legend>
         <div className={styles.grid}>
           {HOURS.map((h) => {
-            const past = date !== null && isPastHour(today, date, h);
             return (
               <button
                 key={h}
@@ -88,7 +87,6 @@ export function WhenPicker({ today, date, hour, onChange }: Props) {
                 className={styles.cell}
                 aria-pressed={hour === h}
                 aria-label={`${h}시`}
-                disabled={past}
                 onClick={() => onChange(date, h)}
               >
                 <span className={`num ${styles.big}`}>{String(h).padStart(2, '0')}</span>

@@ -38,6 +38,7 @@ SPOT_IDS = tuple(core.SPOT_IDS)
 MODEL = "nb2.1"   # 모델 v1: 검증 세트를 2.1로 통과, Pro는 장미광장 야간 환각
 KST = ZoneInfo("Asia/Seoul")
 MAX_DAYS_AHEAD = 366        # 2주 안은 예보, 그 뒤는 작년 같은 날 날씨(계절감). 화면도 1년 뒤까지
+MAX_DAYS_BACK = 366         # 지난 날짜는 실제 날씨 기록(Open-Meteo 예보 API의 지난 날 / ERA5 아카이브)
 DT_RE = re.compile(r"^\d{4}-\d{2}-\d{2}T\d{2}:00$")
 
 app = FastAPI(title="Olpark Photocast AI forecast")
@@ -145,8 +146,8 @@ async def forecast(spot: str = Query(...), datetime_: str = Query(..., alias="da
         raise HTTPException(400, "datetime 형식은 YYYY-MM-DDTHH:00 (한국 시간)")
     dt = core.parse_dt(datetime_)
     now = datetime.now(KST)
-    if not (now.date() - timedelta(days=1) <= dt.date() <= now.date() + timedelta(days=MAX_DAYS_AHEAD)):
-        raise HTTPException(400, "오늘부터 1년 뒤까지만 예상할 수 있어요")
+    if not (now.date() - timedelta(days=MAX_DAYS_BACK) <= dt.date() <= now.date() + timedelta(days=MAX_DAYS_AHEAD)):
+        raise HTTPException(400, "1년 전부터 1년 뒤까지만 고를 수 있어요")
 
     tpl = core.shared_template()
     model_id = model_info(MODEL)["id"]

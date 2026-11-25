@@ -28,7 +28,6 @@ export async function getForecast(spotId: string, datetime: string): Promise<For
       conditions: body.conditions,
       summary: body.summary_ko,
       basis: body.basis,
-      baseImage: body.base_image_url ? `${API_BASE}${body.base_image_url}` : undefined,
       status: 'ready',
     };
   } catch (e) {

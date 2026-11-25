@@ -62,7 +62,7 @@ export function ResultScreen({ spot, today, date, hour, onChange }: Props) {
             alt={current?.image.alt ?? ''}
             position={current?.status === 'ready' ? spot.photo.position : undefined}
             summary={current?.summary}
-            baseSrc={current?.status === 'ready' ? current.baseImage : undefined}
+            whole={current?.status === 'ready'}
           />
         </div>
 

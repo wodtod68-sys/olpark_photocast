@@ -6,7 +6,7 @@ interface Props {
   alt: string;
   position?: string; // 사진을 잘라 보여줄 때의 중심점 (spot.photo.position)
   summary?: string; // 사진 아래 한 줄 조건 요약
-  baseSrc?: string; // 비교용 기준 사진(실제 촬영). 있으면 "실제 사진과 비교" 버튼이 생긴다
+  whole?: boolean; // true면 자르지 않고 사진 전체를 보여 준다(남는 곳은 같은 사진을 흐리게 깔아 채움)
 }
 
 // 처음 만드는 이미지는 15~20초 걸린다. 기다리는 동안 몇 초째인지와 지금 하는 일을 보여 준다
@@ -28,29 +28,23 @@ function Loading() {
   );
 }
 
-// 사진은 테두리·모서리 없이 주어진 영역을 꽉 채운다. src가 아직 없으면 만드는 중 표시
-export function ForecastImage({ src, alt, position, summary, baseSrc }: Props) {
-  const [showBase, setShowBase] = useState(false);
-  const base = showBase && baseSrc;
+// 사진은 테두리·모서리 없이 주어진 영역을 채운다. src가 아직 없으면 만드는 중 표시
+export function ForecastImage({ src, alt, position, summary, whole }: Props) {
   return (
     <figure className={styles.frame}>
+      {src && whole && <img className={styles.backdrop} src={src} alt="" aria-hidden />}
       {src ? (
         <img
-          className={styles.img}
-          src={base ? baseSrc : src}
-          alt={base ? '같은 자리에서 실제로 찍은 기준 사진' : alt}
-          style={position ? { objectPosition: position } : undefined}
+          className={whole ? styles.whole : styles.img}
+          src={src}
+          alt={alt}
+          style={!whole && position ? { objectPosition: position } : undefined}
         />
       ) : (
         <Loading />
       )}
-      <span className={styles.tag}>{base ? '실제 사진 (기준)' : 'AI 예상 이미지'}</span>
-      {src && baseSrc && (
-        <button type="button" className={styles.compare} aria-pressed={showBase} onClick={() => setShowBase((v) => !v)}>
-          {showBase ? '예상 이미지 보기' : '실제 사진과 비교'}
-        </button>
-      )}
-      {src && summary && !base && <figcaption className={styles.summary}>{summary}</figcaption>}
+      <span className={styles.tag}>AI 예상 이미지</span>
+      {src && summary && <figcaption className={styles.summary}>{summary}</figcaption>}
     </figure>
   );
 }

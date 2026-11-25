@@ -78,8 +78,8 @@ scripts/                  start_lab.sh(빌드+서버+터널), install_cloudflare
 
 ## 서비스 UI 작업할 때 알아 둘 것
 - 날짜 선택 `WhenPicker.tsx`: 오늘~13일 뒤는 칸(예보), 그보다 먼 날은 "더 먼 날짜" 달력(1년 뒤까지, 작년 같은 날 날씨). 서버 `MAX_DAYS_AHEAD = 366`.
-- 결과 화면(`ResultScreen`·`ForecastImage`): 생성 15~20초 동안 경과 초·단계 표시, "실제 사진과 비교" 버튼(`/api/base/<id>.jpg`), 날씨 근거 한 줄(`basis`: forecast·record·last_year).
-- `/api/forecast` 응답에 `basis`, `base_image_url`, `lamps`가 있다. 오류는 사용자용 문장(크레딧 소진 503, 한도 429, 자료 없음 422).
+- 결과 화면(`ResultScreen`·`ForecastImage`): 생성 15~20초 동안 경과 초·단계 표시, 예상 이미지는 자르지 않고 전체 표시(남는 곳은 같은 사진 흐리게), 날씨 근거 한 줄(`basis`: forecast·record·last_year).
+- `/api/forecast` 응답에 `basis`, `lamps`가 있다. 오류는 사용자용 문장(크레딧 소진 503, 한도 429, 자료 없음 422).
 - 스팟 소개 사진(`public/images`, 관광공사 사진)은 예상 이미지의 기준 사진(`server/base_photos`)과 찍은 자리가 다르다(특히 장미광장·나홀로나무).
 - `getSpots()`와 혼잡도는 아직 `mock.ts`. 공공데이터 혼잡도 연동은 미구현.
 - 서버 없이도 프론트는 돈다(`VITE_API_BASE` 미설정이면 mock 이미지). `.env.example` 참고: `VITE_API_BASE=`(빈 값)이면 Vite 프록시 사용.

@@ -20,9 +20,12 @@
 }
 
 /* 모바일: 사진이 화면을 거의 다 채우고, 그 아래 혼잡도 점수까지 첫 화면에 들어온다 */
+/* 예상 이미지는 세로 3:4. 폰에서는 그 비율 그대로(잘리지 않게), 화면이 낮으면 높이에 맞춤 */
 .photo {
-  height: calc(100svh - 56px - 140px);
+  aspect-ratio: 3 / 4;
+  max-height: calc(100svh - 56px - 140px);
   min-height: 320px;
+  width: 100%;
   animation: fade 160ms ease-out;
 }
 
@@ -78,6 +81,8 @@
 
   .photo {
     height: 100%;
+    max-height: none;
+    aspect-ratio: auto;
   }
 
   .side {

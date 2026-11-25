@@ -116,7 +116,6 @@ def build_response(c: dict, key: str, image_file: str, tpl: dict, model_id: str)
     t = c["target"]
     return dict(
         basis=weather_basis(t), lamps=(t.get("lamps") or {}).get("state"),
-        base_image_url=f"/api/base/{c['spot']['id']}.jpg",
         spot=c["spot"]["id"], datetime=t["datetime_local"][:16],
         image_url=f"/api/images/{key}/{image_file}",
         prompt_version=f"{tpl['name']} (#{tpl['id']})", model=model_id,
@@ -162,8 +161,7 @@ async def forecast(spot: str = Query(...), datetime_: str = Query(..., alias="da
     def cached():
         if result_file.exists():
             r = json.loads(result_file.read_text(encoding="utf-8"))
-            # 예전 캐시(basis·기준 사진 주소가 없던 때) 보충
-            r.setdefault("base_image_url", f"/api/base/{spot}.jpg")
+            # 예전 캐시(basis가 없던 때) 보충
             if "basis" not in r:
                 far = dt.date() > now.date() + timedelta(days=14)
                 r["basis"] = dict(kind="last_year", date=f"{dt.year - 1}{dt:-%m-%d}") if far else \
@@ -205,14 +203,6 @@ async def forecast(spot: str = Query(...), datetime_: str = Query(..., alias="da
         result_file.write_text(json.dumps(body, ensure_ascii=False, indent=1), encoding="utf-8")
         body["cached"] = False
         return body
-
-
-@app.get("/api/base/{spot}.jpg")
-def base_image(spot: str):
-    # 예상 이미지와 비교해 보는 기준 사진(생성에 쓰는 원본과 같은 파일)
-    if spot not in SPOT_IDS:
-        raise HTTPException(404)
-    return FileResponse(core.spot(spot)["base_image_path"], headers={"Cache-Control": "public, max-age=86400"})
 
 
 @app.get("/api/images/{key}/{fname}")

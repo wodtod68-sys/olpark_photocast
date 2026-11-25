@@ -42,24 +42,27 @@
   color: var(--ink-3);
 }
 
-/* 오른쪽 위: 실제 사진과 비교 */
-.compare {
-  position: absolute;
-  top: 0;
-  right: 0;
-  padding: 7px 12px 8px;
-  border: 0;
-  background: var(--paper);
-  color: var(--ink);
-  font: inherit;
-  font-size: 14px;
-  font-weight: 700;
-  cursor: pointer;
+/* 예상 이미지는 자르지 않는다: 사진 전체(contain) + 남는 곳은 같은 사진을 흐리게 깔아 채움 */
+.whole {
+  position: relative;
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
 }
 
-.compare[aria-pressed='true'] {
-  background: var(--accent);
-  color: var(--paper);
+.backdrop {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  filter: blur(28px) brightness(0.85);
+  transform: scale(1.15);
+}
+
+.frame {
+  overflow: hidden;
 }
 
 /* 사진 아래쪽 한 줄 조건 요약. 태그와 같은 먹색 띠 */

@@ -52,7 +52,6 @@ export interface Forecast {
   conditions?: ForecastConditions;
   summary?: string; // 화면에 보여줄 한 줄 조건 요약
   basis?: WeatherBasis;
-  baseImage?: string; // 비교용 기준 사진(실제 촬영) 주소
   status?: 'ready' | 'fallback'; // fallback = 서버 실패·한도 초과로 자리표시 이미지
   note?: string; // fallback 사유
 }

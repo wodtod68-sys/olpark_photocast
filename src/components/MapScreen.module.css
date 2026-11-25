@@ -1,0 +1,107 @@
+/* 폰: 위 제목 줄(56)과 아래 탭(60)을 뺀 높이. 데스크톱: 화면 높이 전체 */
+.wrap {
+  position: relative;
+}
+
+.map {
+  height: calc(100svh - 56px - 60px - env(safe-area-inset-bottom));
+  min-height: 360px;
+  background: var(--paper-deep);
+  font-family: var(--sans);
+}
+
+@media (min-width: 960px) {
+  .map {
+    height: 100svh;
+  }
+}
+
+.legend {
+  position: absolute;
+  z-index: 500;
+  top: 12px;
+  left: 12px;
+  display: flex;
+  gap: 12px;
+  padding: 6px 10px;
+  background: var(--paper);
+  border: 1px solid var(--rule);
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.legend span {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.dotReady,
+.dotSoon {
+  display: inline-block;
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+}
+
+.dotReady {
+  background: var(--ink);
+}
+
+.dotSoon {
+  background: var(--paper);
+  border: 2px solid var(--ink-3);
+}
+
+/* 지도 마커 (Leaflet divIcon 안의 span) */
+.pin {
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  background: var(--ink);
+  color: var(--paper);
+  border: 3px solid var(--paper);
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.35);
+  font-family: var(--sans);
+  font-size: 19px;
+  font-weight: 700;
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+  cursor: pointer;
+}
+
+.pin[data-ready='false'] {
+  background: var(--paper);
+  color: var(--ink-2);
+  border-color: var(--ink-3);
+}
+
+.pop {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 170px;
+  font-family: var(--sans);
+}
+
+.pop strong {
+  font-family: var(--serif);
+  font-size: 18px;
+  color: var(--ink);
+}
+
+.pop a {
+  margin-top: 6px;
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--accent);
+  text-decoration: none;
+}
+
+.popNo {
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--ink-2);
+}

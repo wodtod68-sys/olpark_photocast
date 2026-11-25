@@ -2,14 +2,16 @@
 
 export interface Spot {
   id: string;
-  no: number; // 지도 마커 번호
+  no: number; // 올림픽공원 9경 번호 (지도 마커·목록 번호)
   name: string;
-  scene?: string; // 올림픽공원 9경 번호 (예: '6경')
   description: string;
-  // 스팟 대표 사진 (public/ 기준 경로). position은 사진을 잘라 보여줄 때의 중심점, credit은 출처 표기
-  photo: { src: string; position: string; credit: string };
-  // 지도 위 위치. 지도 이미지의 픽셀 좌표(ParkMap의 MAP_SIZE) 기준
-  map: { x: number; y: number };
+  // 스팟 대표 사진 (public/ 기준 경로). 아직 사진이 없는 곳은 없음.
+  // position은 사진을 잘라 보여줄 때의 중심점, credit은 출처 표기
+  photo?: { src: string; position: string; credit: string };
+  // 실제 지도 위치 [위도, 경도]
+  latlng: [number, number];
+  // true = 기준 사진이 있어 AI 예상 이미지를 만들 수 있는 곳 (server/base_photos/<id>.jpg)
+  ready: boolean;
 }
 
 export type CrowdLevel = '여유' | '보통' | '약간 붐빔' | '붐빔';
@@ -54,4 +56,31 @@ export interface Forecast {
   basis?: WeatherBasis;
   status?: 'ready' | 'fallback'; // fallback = 서버 실패·한도 초과로 자리표시 이미지
   note?: string; // fallback 사유
+}
+
+// 홈 '오늘 사진 날씨' (GET /api/today). 점수는 사진 관점의 경험 규칙(server/photo_score.py)
+export interface TodayHour {
+  hour: number;
+  score: number;
+  light: string; // L0~L5
+  sky: string;
+  precip: string;
+  haze: number; // 0~4
+  temp: number | null;
+  cloud: number | null;
+  pop: number | null; // 강수확률 (기상청 예보 시각만)
+  pm25: number | null;
+  reasons: string[];
+}
+
+export interface TodayWeather {
+  date: string;
+  is_today: boolean;
+  now_hour: number;
+  score: number;
+  grade: string;
+  best: { hour: number; score: number; reasons: string[] };
+  sun: { sunrise: string | null; sunset: string | null; golden_start: string | null; blue_end: string | null };
+  hours: TodayHour[];
+  source: string;
 }

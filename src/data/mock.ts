@@ -1,49 +1,6 @@
 // 가짜 데이터. 모델 출력이 정해지기 전까지 화면을 채우는 용도이고, api.ts 밖에서는 쓰지 않는다.
 import { CROWD_LEVELS, type CrowdLevel, type Forecast, type Spot } from './types';
-
-const PHOTO_CREDIT = '한국관광재단 · 공공누리 제1유형';
-
-export const MOCK_SPOTS: Spot[] = [
-  {
-    id: 'naholo',
-    no: 1,
-    name: '나홀로나무',
-    scene: '6경',
-    description:
-      '몽촌토성 잔디 언덕에 홀로 선 나무. 능선과 하늘만 들어와 구도가 단순하고, 영화·광고 배경으로 자주 쓰인다.',
-    photo: { src: 'images/naholo.jpg', position: '50% 62%', credit: PHOTO_CREDIT },
-    map: { x: 536, y: 548 },
-  },
-  {
-    id: 'wild',
-    no: 2,
-    name: '들꽃마루길',
-    scene: '8경',
-    description: '언덕 위 정자를 향해 오르는 길 양옆으로 들꽃이 이어진다. 꽃이 핀 계절에 촬영객이 몰린다.',
-    photo: { src: 'images/wild.jpg', position: '50% 38%', credit: PHOTO_CREDIT },
-    map: { x: 1900, y: 1530 },
-  },
-  {
-    id: 'rose',
-    no: 3,
-    name: '장미광장',
-    scene: '9경',
-    description:
-      '흰 기둥의 원형 정자 앞으로 장미 화단이 펼쳐진다. 5~6월 개화기에 가장 붐비고, 그 밖의 계절에는 한산하다.',
-    photo: { src: 'images/rose.jpg', position: '50% 45%', credit: PHOTO_CREDIT },
-    map: { x: 2262, y: 1545 },
-  },
-  {
-    // 이름은 확정 전(임시 '4경'). 지도 위치는 안내 지도에 인쇄된 4경 핀 자리
-    id: 'gyeong4',
-    no: 4,
-    name: '4경',
-    scene: '4경',
-    description: '잔디 광장 한가운데 콘크리트 기둥 두 개 위로 녹슨 금속판이 얹힌 조형물. 돌길이 조형물로 곧게 이어진다.',
-    photo: { src: 'images/gyeong4.jpg', position: '50% 45%', credit: '직접 촬영 (2026-11-22)' },
-    map: { x: 1056, y: 1330 },
-  },
-];
+import { SPOTS } from './spots';
 
 // ── 가짜 행사 일정 ─────────────────────────────────────────────
 const EVENTS: { date: string; hour: number; title: string }[] = [
@@ -101,7 +58,7 @@ function levelOf(score: number): CrowdLevel {
 
 function crowd(spotId: string, datetime: string) {
   const { date, m, hour, dow } = parse(datetime);
-  const traits = SPOT_TRAITS[spotId];
+  const traits = SPOT_TRAITS[spotId] ?? { base: 0.8, event: 0.4 };
   const weekend = dow === 0 || dow === 6;
 
   let score = HOUR_CURVE[hour] * traits.base;
@@ -195,7 +152,7 @@ function placeholder(spot: Spot, datetime: string) {
   const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 900" width="1200" height="900">
     <rect width="1200" height="520" fill="${t.sky}"/>
     <rect y="520" width="1200" height="380" fill="${t.ground}"/>
-    ${MOTIFS[spot.id](t)}
+    ${MOTIFS[spot.id]?.(t) ?? ''}
     <g font-family="'Noto Serif KR','Nanum Myeongjo',serif" fill="#F3EEE4" text-anchor="middle">
       <text x="600" y="740" font-size="64" font-weight="700">${spot.name}</text>
       <text x="600" y="792" font-size="30" font-family="sans-serif">${when}</text>
@@ -206,7 +163,7 @@ function placeholder(spot: Spot, datetime: string) {
 }
 
 export function mockForecast(spotId: string, datetime: string): Forecast {
-  const spot = MOCK_SPOTS.find((s) => s.id === spotId);
+  const spot = SPOTS.find((s) => s.id === spotId);
   if (!spot) throw new Error(`알 수 없는 스팟: ${spotId}`);
   return {
     spotId,

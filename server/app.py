@@ -29,6 +29,7 @@ from starlette.concurrency import run_in_threadpool
 from .forecast.common import env_key, log
 from .forecast.generate import model_info, generate_one
 from .lab import core
+from . import photo_score
 from .lab.routes import router as lab_router
 
 SERVER = Path(__file__).resolve().parent
@@ -136,6 +137,31 @@ def health():
     return dict(ok=True, model=model_info(MODEL)["id"], daily_limit=daily_limit(),
                 used_today=_read_usage().get(datetime.now(KST).date().isoformat(), 0),
                 gemini_key=bool(env_key("GEMINI_API_KEY")), shared_template=core.shared_template()["name"])
+
+
+@app.get("/api/today")
+async def today_weather(date: str | None = Query(None)):
+    """홈 화면용: 그날(기본 오늘, 21시가 지났으면 내일) 시간별 날씨와 사진 점수. 이미지 생성 없음(무료)."""
+    now = datetime.now(KST)
+    if date:
+        if not re.fullmatch(r"\d{4}-\d{2}-\d{2}", date):
+            raise HTTPException(400, "date 형식은 YYYY-MM-DD")
+        day = datetime.strptime(date, "%Y-%m-%d").replace(tzinfo=KST)
+        if abs((day.date() - now.date()).days) > 3:
+            raise HTTPException(400, "오늘 앞뒤 3일까지만 볼 수 있어요")
+    else:
+        day = now.replace(hour=0, minute=0, second=0, microsecond=0)
+        if now.hour >= 21:
+            day += timedelta(days=1)
+    try:
+        sp = core.spot("naholo")          # 공원 한가운데라 공원 날씨 대표로 쓴다
+        out = await run_in_threadpool(photo_score.today, sp, day)
+    except ValueError as ex:
+        raise HTTPException(422, str(ex)[:200])
+    except Exception:
+        log.exception("today 실패")
+        raise HTTPException(502, "날씨 자료를 불러오지 못했어요. 잠시 뒤 다시 시도해 주세요.")
+    return dict(out, is_today=day.date() == now.date(), now_hour=now.hour)
 
 
 @app.get("/api/forecast")

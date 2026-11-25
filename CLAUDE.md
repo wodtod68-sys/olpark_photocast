@@ -26,17 +26,20 @@ npm install && npm run dev -- --port 5173
 ## 구조
 ```
 src/                      프론트 (Vite + React 19 + TS, CSS Modules, 라우터 없이 해시 주소)
-  App.tsx                 #/ 지도 → #/spot/<id> 날짜·시간 → #/spot/<id>/<YYYY-MM-DD>/<시> 결과, #/lab 실험실(lazy)
+  App.tsx                 #/ 오늘 · #/map 지도 · #/spots 9경 목록 → #/spot/<id> 날짜·시간 → #/spot/<id>/<YYYY-MM-DD>/<시> 결과, #/lab 실험실(lazy)
   route.ts                결과 화면 해시 만들기
-  components/             MapScreen·MapView(지도), PickScreen·WhenPicker(날짜·시간), ResultScreen·ForecastImage(결과 이미지+요약 줄),
-                          CrowdReading(혼잡도), Masthead·TopBar·SpotIndex
-  data/api.ts             화면이 부르는 함수 둘: getSpots()(아직 mock), getForecast()(서버 이미지 + mock 혼잡도, 실패 시 자리표시)
-  data/mock.ts            스팟 4곳 정보(이름·지도 좌표·특징)와 혼잡도 계산 — 혼잡도는 아직 가짜
+  components/             AppShell(데스크톱 왼쪽 메뉴 / 폰 아래 탭), HomeScreen(서비스 소개 + 오늘 사진 날씨 점수),
+                          MapScreen(Leaflet + OpenStreetMap 실제 지도, 9경 마커), SpotsScreen(9경 카드), SpotThumb(사진 없으면 자리표시),
+                          PickScreen·WhenPicker(날짜·시간), ResultScreen·ForecastImage(결과 이미지+요약 줄), CrowdReading(혼잡도), TopBar
+  data/api.ts             화면이 부르는 함수: getSpots(), getForecast()(서버 이미지 + mock 혼잡도, 실패 시 자리표시), getToday()(/api/today)
+  data/spots.ts           9경 9곳(이름·설명·위경도·사진·ready). ready=false인 5곳은 기준 사진 없음(현장 촬영 예정)
+  data/mock.ts            혼잡도 계산과 자리표시 이미지 — 혼잡도는 아직 가짜
   data/types.ts           Spot, Forecast(conditions·summary·status·note 포함)
   lab/                    프롬프트 실험실 화면 (실험·기록·그리드/검증 세트·실제 사진 탭). 서비스 화면과 번들 분리
-  map/, styles/           지도 자료, 공통 CSS 토큰(base.css)
+  styles/                 공통 CSS 토큰(base.css)
 server/
-  app.py                  공개 API: GET /api/forecast, /api/health, /api/images/<key>/<file>. dist/ 서빙. 캐시·하루 한도·잠금
+  app.py                  공개 API: GET /api/forecast, /api/today, /api/health, /api/images/<key>/<file>. dist/ 서빙. 캐시·하루 한도·잠금
+  photo_score.py          홈 '오늘 사진 날씨': 06~21시 시간별 날씨 + 사진 점수(빛 단계·하늘·연무·강수 가감점, 경험 규칙). 생성 없음, 30분 캐시
   lab/                    실험실 API(/api/lab/*): core.py(로직), routes.py, db.py(SQLite server/lab.db)
   forecast/               예상 이미지 모델 (아래). ★ 원본은 다른 폴더 — "모델 코드 수정 규칙" 참고
   forecast/spots/*.yaml   스팟 설정 (이 저장소가 원본): 좌표·카메라 방위·기준 사진·조명·수목·보존할 대상 문구
@@ -46,9 +49,15 @@ public/images/<id>.jpg    화면 썸네일용 사진
 lab_templates/            실험실 템플릿 내보내기 파일 (가져오기로 공유)
 scripts/                  start_lab.sh(빌드+서버+터널), install_cloudflared.sh, import_basephotos.py
 ```
-스팟 id: `rose`(장미광장, 9경) · `wild`(들꽃마루, 8경) · `gyeong4`(4경) · `naholo`(나홀로나무, 6경).
+스팟 id (9경 번호순): `gate`(1 세계평화의 문) · `thumb`(2 엄지손가락) · `moat`(3 몽촌해자 음악분수) · `gyeong4`(4) · `toseong`(5 몽촌토성 산책로) ·
+`naholo`(6 나홀로나무) · `lake`(7 88호수) · `wild`(8 들꽃마루) · `rose`(9 장미광장). 예상 이미지가 되는 곳은 4·6·8·9.
+- 새 스팟 열기: `server/base_photos/<id>.jpg`(기준 사진) + `server/forecast/spots/<id>.yaml` + `public/images/<id>.jpg` → `src/data/spots.ts`에서 `ready: true`, `photo` 채우기.
+- 공식 4경은 '대화(조각)'인데 지금 4경 기준 사진의 조형물이 그것인지 확인 필요(그래서 이름이 임시 '4경 조형물').
+- 사진 없는 5곳 좌표는 안내 지도 핀을 실제 좌표에 맞춘 추정(오차 ~50m). 현장 방문 때 고친다.
 
 ## 공개 API (프론트가 쓰는 것)
+`GET /api/today` → 오늘(21시 이후면 내일) `{score, grade, best{hour,reasons}, sun{sunrise,sunset,golden_start,blue_end}, hours[]}` (무료, 첫 호출 ~5초)
+
 `GET /api/forecast?spot=<id>&datetime=YYYY-MM-DDTHH:MM` (한국 시간)
 → `{ image_url, summary_ko, conditions, prompt_version, model, cached, ... }`
 - `summary_ko` 예: "해 진 뒤 박명 · 맑음 · 옅은 연무 · 조명 켜짐 · 장미 짚 보온". 14일보다 먼 날짜면 맨 앞에 "2026년 7/15 날씨 기준(계절감)".
@@ -80,6 +89,7 @@ scripts/                  start_lab.sh(빌드+서버+터널), install_cloudflare
 - 날짜 선택 `WhenPicker.tsx`: 오늘~13일 뒤는 칸(예보), 그 밖은 "다른 날짜" 달력(1년 전~1년 뒤: 지난 날 = 실제 기록, 2주 넘는 미래 = 작년 같은 날 날씨). 시각 제한 없음. 서버 `MAX_DAYS_BACK`·`MAX_DAYS_AHEAD` = 366.
 - 결과 화면(`ResultScreen`·`ForecastImage`): 생성 15~20초 동안 경과 초·단계 표시, 예상 이미지는 자르지 않고 전체 표시(남는 곳은 같은 사진 흐리게), 날씨 근거 한 줄(`basis`: forecast·record·last_year).
 - `/api/forecast` 응답에 `basis`, `lamps`가 있다. 오류는 사용자용 문장(크레딧 소진 503, 한도 429, 자료 없음 422).
+- 지도 타일은 OpenStreetMap 공개 타일(출처 표기 필수, 대량 트래픽이면 다른 타일 서버 필요).
 - 스팟 소개 사진(`public/images`, 관광공사 사진)은 예상 이미지의 기준 사진(`server/base_photos`)과 찍은 자리가 다르다(특히 장미광장·나홀로나무).
 - `getSpots()`와 혼잡도는 아직 `mock.ts`. 공공데이터 혼잡도 연동은 미구현.
 - 서버 없이도 프론트는 돈다(`VITE_API_BASE` 미설정이면 mock 이미지). `.env.example` 참고: `VITE_API_BASE=`(빈 값)이면 Vite 프록시 사용.

@@ -60,7 +60,7 @@ export function ResultScreen({ spot, today, date, hour, onChange }: Props) {
           <ForecastImage
             src={current?.image.src ?? null}
             alt={current?.image.alt ?? ''}
-            position={current?.status === 'ready' ? spot.photo.position : undefined}
+            position={current?.status === 'ready' ? spot.photo?.position : undefined}
             summary={current?.summary}
             whole={current?.status === 'ready'}
           />

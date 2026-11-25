@@ -31,9 +31,44 @@
 }
 
 .no {
-  width: 30px;
-  height: 30px;
-  font-size: 16px;
+  display: inline-block;
+  padding: 2px 9px;
+  background: var(--ink);
+  color: var(--paper);
+  font-size: 14px;
+  font-weight: 700;
+}
+
+.noPhoto {
+  font-size: 28px;
+}
+
+.photo.noPhoto {
+  display: flex;
+  height: 180px;
+  min-height: 0;
+}
+
+.notReady {
+  padding: 18px 20px;
+  border: 1px solid var(--rule);
+  font-size: 15px;
+  color: var(--ink-2);
+}
+
+.notReadyTitle {
+  margin-bottom: 6px;
+  font-size: 17px;
+  font-weight: 700;
+  color: var(--ink);
+}
+
+.notReady a {
+  display: inline-block;
+  margin-top: 12px;
+  font-weight: 700;
+  color: var(--ink);
+  text-decoration: none;
 }
 
 .name {
@@ -82,7 +117,8 @@
   }
 
   .figure,
-  .photo {
+  .photo,
+  .photo.noPhoto {
     height: 100%;
     min-height: 0;
   }

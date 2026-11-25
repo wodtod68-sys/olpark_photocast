@@ -23,7 +23,7 @@ flowchart LR
   COND --> STATE[forecast.scene<br/>장면 상태표 L·D·H]
   STATE --> PROMPT[forecast.prompt<br/>config/templates.yaml]
   PROMPT --> GEN[forecast.generate<br/>Gemini Nano Banana 2.1]
-  GEN -->|기준 사진 public/images/스팟.jpg 편집| CACHE
+  GEN -->|기준 사진 server/base_photos/스팟.jpg 편집| CACHE
   SRV -->|image_url · summary_ko · conditions| API
 ```
 

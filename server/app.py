@@ -37,7 +37,7 @@ CACHE = SERVER / "cache"
 SPOT_IDS = tuple(core.SPOT_IDS)
 MODEL = "nb2.1"   # 모델 v1: 검증 세트를 2.1로 통과, Pro는 장미광장 야간 환각
 KST = ZoneInfo("Asia/Seoul")
-MAX_DAYS_AHEAD = 8          # 화면은 오늘~7일 뒤만 고를 수 있다
+MAX_DAYS_AHEAD = 366        # 2주 안은 예보, 그 뒤는 작년 같은 날 날씨(계절감). 화면도 1년 뒤까지
 DT_RE = re.compile(r"^\d{4}-\d{2}-\d{2}T\d{2}:00$")
 
 app = FastAPI(title="Olpark Photocast AI forecast")
@@ -102,9 +102,21 @@ def cache_key(spot: str, dt: datetime, tpl_id: int, model_id: str, base_sha: str
     return re.sub(r"[^A-Za-z0-9._-]", "-", raw)
 
 
+def weather_basis(t: dict) -> dict:
+    """화면에 보여 줄 날씨 자료의 근거. kind: forecast(예보) | record(지난 기록) | last_year(작년 같은 날)."""
+    src = (t["source"].get("weather") or {})
+    main = src.get("main") or ""
+    if main.startswith("last_year"):
+        return dict(kind="last_year", date=src.get("last_year_date"))
+    past = t["datetime_local"] < datetime.now(KST).isoformat()
+    return dict(kind="record" if past or "archive" in main else "forecast", date=None)
+
+
 def build_response(c: dict, key: str, image_file: str, tpl: dict, model_id: str) -> dict:
     t = c["target"]
     return dict(
+        basis=weather_basis(t), lamps=(t.get("lamps") or {}).get("state"),
+        base_image_url=f"/api/base/{c['spot']['id']}.jpg",
         spot=c["spot"]["id"], datetime=t["datetime_local"][:16],
         image_url=f"/api/images/{key}/{image_file}",
         prompt_version=f"{tpl['name']} (#{tpl['id']})", model=model_id,
@@ -135,7 +147,7 @@ async def forecast(spot: str = Query(...), datetime_: str = Query(..., alias="da
     dt = core.parse_dt(datetime_)
     now = datetime.now(KST)
     if not (now.date() - timedelta(days=1) <= dt.date() <= now.date() + timedelta(days=MAX_DAYS_AHEAD)):
-        raise HTTPException(400, f"오늘부터 {MAX_DAYS_AHEAD - 1}일 뒤까지만 예상할 수 있어요")
+        raise HTTPException(400, "오늘부터 1년 뒤까지만 예상할 수 있어요")
 
     tpl = core.shared_template()
     model_id = model_info(MODEL)["id"]
@@ -150,6 +162,12 @@ async def forecast(spot: str = Query(...), datetime_: str = Query(..., alias="da
     def cached():
         if result_file.exists():
             r = json.loads(result_file.read_text(encoding="utf-8"))
+            # 예전 캐시(basis·기준 사진 주소가 없던 때) 보충
+            r.setdefault("base_image_url", f"/api/base/{spot}.jpg")
+            if "basis" not in r:
+                far = dt.date() > now.date() + timedelta(days=14)
+                r["basis"] = dict(kind="last_year", date=f"{dt.year - 1}{dt:-%m-%d}") if far else \
+                    dict(kind="record" if dt < now else "forecast", date=None)
             r["cached"] = True
             return r
         return None
@@ -167,21 +185,34 @@ async def forecast(spot: str = Query(...), datetime_: str = Query(..., alias="da
             g = await run_in_threadpool(generate_one, c["prompt"], sp["base_image_path"], MODEL, c["ref"])
             calls = g["attempts"]
             if g.get("image") is None:
-                raise HTTPException(502, f"이미지 생성에 실패했어요: {g.get('error', '')[:200]}")
+                err = g.get("error", "")
+                if "402" in err or "RESOURCE_EXHAUSTED" in err:
+                    raise HTTPException(503, "AI 이미지 생성 크레딧이 모두 소진되어 지금은 새 이미지를 만들 수 없어요.")
+                raise HTTPException(502, "AI 이미지를 만들지 못했어요. 잠시 뒤 다시 시도해 주세요.")
             out_dir.mkdir(parents=True, exist_ok=True)
             core.save_jpeg(g["image"], out_dir / "gen_0.jpg")
             (out_dir / "prompt.txt").write_text(c["prompt"] + "\n", encoding="utf-8")
         except HTTPException:
             raise
-        except Exception as ex:
+        except ValueError as ex:               # 날씨 자료 없음 등 사용자에게 보여 줄 수 있는 사유
+            raise HTTPException(422, str(ex)[:200])
+        except Exception:
             log.exception("forecast 실패")
-            raise HTTPException(502, f"조건 계산 또는 이미지 생성 중 오류: {str(ex)[:200]}")
+            raise HTTPException(502, "날씨 자료를 불러오거나 이미지를 만드는 중 문제가 생겼어요. 잠시 뒤 다시 시도해 주세요.")
         finally:
             await settle_calls(calls)
         body = build_response(c, key, "gen_0.jpg", tpl, model_id)
         result_file.write_text(json.dumps(body, ensure_ascii=False, indent=1), encoding="utf-8")
         body["cached"] = False
         return body
+
+
+@app.get("/api/base/{spot}.jpg")
+def base_image(spot: str):
+    # 예상 이미지와 비교해 보는 기준 사진(생성에 쓰는 원본과 같은 파일)
+    if spot not in SPOT_IDS:
+        raise HTTPException(404)
+    return FileResponse(core.spot(spot)["base_image_path"], headers={"Cache-Control": "public, max-age=86400"})
 
 
 @app.get("/api/images/{key}/{fname}")

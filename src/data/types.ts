@@ -34,6 +34,15 @@ export interface ForecastConditions {
   source: { weather: unknown; air: string };
 }
 
+// 예상 이미지에 쓴 날씨 자료의 근거
+//   forecast  = 기상 예보 (오늘~2주)
+//   record    = 지난 날짜의 실제 기록
+//   last_year = 2주보다 먼 날짜라 작년 같은 날·같은 시각의 실제 날씨 (계절감용). date = 그 작년 날짜
+export interface WeatherBasis {
+  kind: 'forecast' | 'record' | 'last_year';
+  date: string | null;
+}
+
 export interface Forecast {
   spotId: string;
   datetime: string; // 'YYYY-MM-DDTHH:00' (한국 시간)
@@ -42,6 +51,8 @@ export interface Forecast {
   // 아래는 서버 연결 시에만 채워진다
   conditions?: ForecastConditions;
   summary?: string; // 화면에 보여줄 한 줄 조건 요약
+  basis?: WeatherBasis;
+  baseImage?: string; // 비교용 기준 사진(실제 촬영) 주소
   status?: 'ready' | 'fallback'; // fallback = 서버 실패·한도 초과로 자리표시 이미지
   note?: string; // fallback 사유
 }

@@ -27,10 +27,12 @@ export async function getForecast(spotId: string, datetime: string): Promise<For
       image: { src: `${API_BASE}${body.image_url}`, alt: `${name} 예상 배경 (AI 생성 이미지)` },
       conditions: body.conditions,
       summary: body.summary_ko,
+      basis: body.basis,
+      baseImage: body.base_image_url ? `${API_BASE}${body.base_image_url}` : undefined,
       status: 'ready',
     };
   } catch (e) {
     const reason = e instanceof Error ? e.message : String(e);
-    return { ...mock, status: 'fallback', note: `예상 이미지를 만들지 못해 자리표시 이미지를 보여줍니다. (${reason})` };
+    return { ...mock, status: 'fallback', note: `예상 이미지를 만들지 못해 자리표시 이미지를 보여줍니다. ${reason}` };
   }
 }

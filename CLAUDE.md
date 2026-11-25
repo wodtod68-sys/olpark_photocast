@@ -77,8 +77,10 @@ scripts/                  start_lab.sh(빌드+서버+터널), install_cloudflare
   YAML에서 키 이름 `on`/`off`/`yes`/`no`는 true/false로 읽히니 쓰지 않는다.
 
 ## 서비스 UI 작업할 때 알아 둘 것
-- 날짜 선택 `src/components/WhenPicker.tsx`는 `DAYS_AHEAD = 7`(오늘~7일 뒤). 서버는 더 먼 날짜도 된다(14일 넘으면 작년 날씨) — 늘릴지는 미정.
-- 결과 화면은 생성에 15~20초 걸린다 → 로딩 상태가 중요. `ForecastImage`에 로딩·요약 캡션 있음.
+- 날짜 선택 `WhenPicker.tsx`: 오늘~13일 뒤는 칸(예보), 그보다 먼 날은 "더 먼 날짜" 달력(1년 뒤까지, 작년 같은 날 날씨). 서버 `MAX_DAYS_AHEAD = 366`.
+- 결과 화면(`ResultScreen`·`ForecastImage`): 생성 15~20초 동안 경과 초·단계 표시, "실제 사진과 비교" 버튼(`/api/base/<id>.jpg`), 날씨 근거 한 줄(`basis`: forecast·record·last_year).
+- `/api/forecast` 응답에 `basis`, `base_image_url`, `lamps`가 있다. 오류는 사용자용 문장(크레딧 소진 503, 한도 429, 자료 없음 422).
+- 스팟 소개 사진(`public/images`, 관광공사 사진)은 예상 이미지의 기준 사진(`server/base_photos`)과 찍은 자리가 다르다(특히 장미광장·나홀로나무).
 - `getSpots()`와 혼잡도는 아직 `mock.ts`. 공공데이터 혼잡도 연동은 미구현.
 - 서버 없이도 프론트는 돈다(`VITE_API_BASE` 미설정이면 mock 이미지). `.env.example` 참고: `VITE_API_BASE=`(빈 값)이면 Vite 프록시 사용.
 - 화면 문구·주석은 한국어. CSS는 CSS Modules + `src/styles/base.css`의 색·글꼴 토큰(신문 지면 느낌: `--paper`, `--ink`, `--accent`, serif 제목).

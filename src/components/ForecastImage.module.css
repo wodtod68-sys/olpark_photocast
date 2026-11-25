@@ -13,12 +13,53 @@
 
 .loading {
   display: flex;
+  flex-direction: column;
   align-items: center;
   justify-content: center;
+  gap: 6px;
   height: 100%;
+  padding: 0 24px;
   color: var(--ink-2);
-  font-size: 15px;
-  font-weight: 600;
+  text-align: center;
+}
+
+.loadingTitle {
+  color: var(--ink);
+  font-size: 16px;
+  font-weight: 700;
+}
+
+.loadingStep {
+  font-size: 14px;
+}
+
+.loadingSec {
+  font-size: 14px;
+}
+
+.loadingSec span {
+  font-size: 13px;
+  color: var(--ink-3);
+}
+
+/* 오른쪽 위: 실제 사진과 비교 */
+.compare {
+  position: absolute;
+  top: 0;
+  right: 0;
+  padding: 7px 12px 8px;
+  border: 0;
+  background: var(--paper);
+  color: var(--ink);
+  font: inherit;
+  font-size: 14px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.compare[aria-pressed='true'] {
+  background: var(--accent);
+  color: var(--paper);
 }
 
 /* 사진 아래쪽 한 줄 조건 요약. 태그와 같은 먹색 띠 */

@@ -47,6 +47,15 @@
   }
 }
 
+/* 날씨 자료 근거 (예보 / 지난 기록 / 작년 같은 날) */
+.basis {
+  margin-top: 20px;
+  padding: 10px 12px;
+  border-left: 3px solid var(--ink);
+  background: var(--paper-deep);
+  font-size: 14px;
+}
+
 .note {
   margin-top: 20px;
   font-size: 14px;

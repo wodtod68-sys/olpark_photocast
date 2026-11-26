@@ -126,6 +126,12 @@ export function VrScreen({ spot, today, date, hour, onChange }: Props) {
           {current && (
             <span className={styles.tag}>{ready && !showBase ? 'AI 예상 360°' : '360° 원본 (2025년 10월 촬영)'}</span>
           )}
+          {current?.status === 'fallback' && (
+            <p className={styles.failed} role="alert">
+              AI 예상 360°를 만들지 못해 원본을 보여 드려요.
+              <span>{current.note?.replace('360° 예상 이미지를 만들지 못해 원본을 보여 줘요. ', '')}</span>
+            </p>
+          )}
           {ready && (
             <div className={styles.toggle} role="group" aria-label="보기 전환">
               <button type="button" aria-pressed={!showBase} onClick={() => setShowBase(false)}>

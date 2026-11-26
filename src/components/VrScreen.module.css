@@ -99,3 +99,25 @@
 .loadingSec span {
   color: var(--ink-3);
 }
+
+/* 생성 실패: 원본 위에 사유를 크게 */
+.failed {
+  position: absolute;
+  z-index: 3;
+  left: 12px;
+  right: 12px;
+  bottom: 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 10px 12px;
+  background: var(--accent);
+  color: var(--paper);
+  font-size: 15px;
+  font-weight: 700;
+}
+
+.failed span {
+  font-size: 13px;
+  font-weight: 500;
+}

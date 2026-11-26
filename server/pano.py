@@ -18,7 +18,7 @@ import re
 from pathlib import Path
 import numpy as np
 from PIL import Image
-from .forecast.common import parse_local
+from .forecast.common import log, parse_local
 from .forecast.generate import client, model_info
 from .lab import core
 
@@ -159,4 +159,5 @@ def generate(prompt: str, spot_id: str, ref: Path | None, model: str, dst: Path)
             return dict(ok=True, attempts=attempt)
         except Exception as ex:
             err = str(ex)[:500]
+            log.warning(f"360° 생성 시도 {attempt} 실패: {err}")
     return dict(ok=False, attempts=2, error=err)

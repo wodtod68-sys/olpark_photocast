@@ -133,3 +133,32 @@
     font-size: 52px;
   }
 }
+
+/* VR: 360° 원본(2:1)을 가운데 기준으로 잘라 보여 준다 */
+.pano {
+  object-position: 50% 50%;
+}
+
+.panoBadge {
+  position: absolute;
+  top: 12px;
+  left: 12px;
+  padding: 4px 10px;
+  background: var(--ink);
+  color: var(--paper);
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.panoNote {
+  margin-top: 8px;
+  font-size: 14px;
+  color: var(--ink-2);
+}
+
+.links {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin-top: 10px;
+}

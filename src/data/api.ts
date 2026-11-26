@@ -1,5 +1,5 @@
 // 화면은 이 세 함수만 부른다. 실제 모델 결과가 오면 이 파일의 구현만 바꾼다.
-import type { Forecast, Spot, TodayWeather } from './types';
+import type { Forecast, Spot, TodayWeather, VrForecast } from './types';
 import { mockForecast } from './mock';
 import { SPOTS } from './spots';
 
@@ -44,4 +44,29 @@ export async function getToday(): Promise<TodayWeather> {
   const body = await res.json().catch(() => null);
   if (!res.ok) throw new Error(body?.detail ?? `서버 응답 ${res.status}`);
   return body as TodayWeather;
+}
+
+// 360° VR 예상 파노라마. 만드는 데 30초~1분. 서버가 없거나 실패하면 원본 파노라마와 사유를 넘긴다
+export async function getVr(spotId: string, datetime: string): Promise<VrForecast> {
+  const spot = SPOTS.find((s) => s.id === spotId);
+  const preview = `${import.meta.env.BASE_URL}${spot?.pano.src ?? ''}`;
+  const fallback = (note: string, baseSrc = preview): VrForecast => ({
+    spotId, datetime, status: 'fallback', src: baseSrc, baseSrc, heading: 0, note,
+  });
+  if (API_BASE === undefined) return fallback('서버가 연결되지 않아 원본 360°를 보여 줘요.');
+  const baseSrc = `${API_BASE}/api/vr/base/${spotId}.jpg`;
+  try {
+    const query = new URLSearchParams({ spot: spotId, datetime });
+    const res = await fetch(`${API_BASE}/api/vr?${query}`);
+    const body = await res.json().catch(() => null);
+    if (!res.ok) throw new Error(body?.detail ?? `서버 응답 ${res.status}`);
+    return {
+      spotId, datetime, status: 'ready',
+      src: `${API_BASE}${body.image_url}`, baseSrc, heading: body.heading,
+      summary: body.summary_ko, basis: body.basis,
+    };
+  } catch (e) {
+    const reason = e instanceof Error ? e.message : String(e);
+    return fallback(`360° 예상 이미지를 만들지 못해 원본을 보여 줘요. ${reason}`, baseSrc);
+  }
 }

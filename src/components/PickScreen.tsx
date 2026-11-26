@@ -1,5 +1,6 @@
-import type { Spot } from '../data/types';
-import { resultHash } from '../route';
+import type { Mode, Spot } from '../data/types';
+import { browseHash, pickHash, resultHash } from '../route';
+import { MODE_TEXT } from './ViewSwitch';
 import { SpotThumb } from './SpotThumb';
 import { TopBar } from './TopBar';
 import { WhenPicker } from './WhenPicker';
@@ -7,6 +8,7 @@ import styles from './PickScreen.module.css';
 
 interface Props {
   spot: Spot;
+  mode: Mode;
   back: { href: string; label: string };
   today: Date;
   date: string | null;
@@ -14,30 +16,42 @@ interface Props {
   onChange: (date: string | null, hour: number | null) => void;
 }
 
-export function PickScreen({ spot, back, today, date, hour, onChange }: Props) {
+export function PickScreen({ spot, mode, back, today, date, hour, onChange }: Props) {
   const ready = date !== null && hour !== null;
+  const canMake = mode === 'vr' || spot.ready;
   return (
     <>
       <TopBar back={back.href} backLabel={back.label} />
       <div className={styles.stage}>
         <figure className={styles.figure}>
-          <SpotThumb spot={spot} className={`${styles.photo} ${spot.photo ? '' : styles.noPhoto}`} />
-          {spot.photo && <figcaption className={styles.credit}>사진 출처: {spot.photo.credit}</figcaption>}
+          {mode === 'vr' ? (
+            <>
+              <img className={`${styles.photo} ${styles.pano}`} src={`${import.meta.env.BASE_URL}${spot.pano.src}`} alt="" />
+              <span className={styles.panoBadge}>360° 원본 미리보기</span>
+              <figcaption className={styles.credit}>360° 원본: 한국체육산업개발 사이버 투어</figcaption>
+            </>
+          ) : (
+            <>
+              <SpotThumb spot={spot} className={`${styles.photo} ${spot.photo ? '' : styles.noPhoto}`} />
+              {spot.photo && <figcaption className={styles.credit}>사진 출처: {spot.photo.credit}</figcaption>}
+            </>
+          )}
         </figure>
         <main className={styles.page}>
           <header className={styles.head}>
             <span className={styles.no}>{spot.no}경</span>
             <h1 className={styles.name}>{spot.name}</h1>
             <p className={styles.desc}>{spot.description}</p>
+            {mode === 'vr' && spot.pano.note && <p className={styles.panoNote}>{spot.pano.note}</p>}
           </header>
 
-          {spot.ready ? (
+          {canMake ? (
             <>
               <WhenPicker today={today} date={date} hour={hour} onChange={onChange} />
 
               {ready ? (
-                <a className={styles.go} href={resultHash(spot.id, date, hour)}>
-                  예상 이미지 보기 →
+                <a className={styles.go} href={resultHash(spot.id, date, hour, mode)}>
+                  {MODE_TEXT[mode].go}
                 </a>
               ) : (
                 <p className={`${styles.go} ${styles.waiting}`}>
@@ -52,7 +66,10 @@ export function PickScreen({ spot, back, today, date, hour, onChange }: Props) {
                 AI 예상 이미지는 현장에서 직접 찍은 기준 사진 위에 그날의 빛과 날씨를 입혀 만들어요. 이곳의 기준 사진을 찍는
                 대로 열어 드릴게요.
               </p>
-              <a href="#/spots">지금 볼 수 있는 스팟 고르기 →</a>
+              <p className={styles.links}>
+                <a href={pickHash('vr', spot.id)}>이곳은 360° VR로 만들 수 있어요 →</a>
+                <a href={browseHash('image', 'list')}>예상 이미지를 볼 수 있는 스팟 고르기 →</a>
+              </p>
             </div>
           )}
         </main>

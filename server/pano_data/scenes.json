@@ -1,0 +1,205 @@
+{
+ "naholo": {
+  "name": "나홀로나무",
+  "spot": "naholo",
+  "heading": 298,
+  "how": "롯데월드타워 방위로 계산",
+  "base_datetime": "2025-10-08 14:00",
+  "subjects": "the lone tree, its support poles, the fences, the small sign boards, the distant tower and apartment buildings, the trees on the far ridges, ",
+  "subjects_short": "the lone tree",
+  "ground": "the grassy hill",
+  "trees": [
+   {
+    "species": "측백나무",
+    "description": "the lone evergreen conifer in the center"
+   },
+   {
+    "species": "잔디",
+    "description": "all of the grass covering the hill in every direction"
+   }
+  ],
+  "scene": "15_1"
+ },
+ "gyeong4": {
+  "name": "조각공원(4경)",
+  "spot": "gyeong4",
+  "heading": 45,
+  "how": "롯데월드타워 방위로 계산",
+  "base_datetime": "2025-10-08 14:00",
+  "subjects": "the tall concrete gate-like sculpture with its rusted metal top, the other sculptures on the lawn, the museum building, the apartment buildings and the tall tower in the background, ",
+  "subjects_short": "the sculpture",
+  "ground": "the lawn and the paths",
+  "trees": [
+   {
+    "species": "활엽수",
+    "description": "every deciduous tree all around the lawn, in every direction of the panorama"
+   },
+   {
+    "species": "잔디",
+    "description": "the whole lawn in every direction"
+   }
+  ],
+  "scene": "5_1"
+ },
+ "rose": {
+  "name": "장미광장",
+  "spot": "rose",
+  "heading": 0,
+  "how": "추정(타워 안 보임) — 방향 영향 적은 조건만",
+  "base_datetime": "2025-10-08 14:00",
+  "subjects": "the large red-and-blue striped sphere sculpture in its white frame, the two small white colonnade pavilions (a circle of slim columns holding up a thin flat ring-shaped roof that is open to the sky in the middle), the metal arbor, the rose beds, the brick paths, the narrow strip of green artificial turf in the center, the round concrete hall and the office buildings in the background, ",
+  "subjects_short": "the sphere sculpture and the rose beds",
+  "ground": "the brick paths",
+  "trees": [
+   {
+    "species": "장미",
+    "description": "all the rose beds on both sides of the paths"
+   },
+   {
+    "species": "활엽수",
+    "description": "every deciduous tree around the rose garden, in every direction of the panorama"
+   }
+  ],
+  "scene": "9_1"
+ },
+ "wild": {
+  "name": "들꽃마루 코스모스",
+  "spot": "wild",
+  "heading": 312,
+  "how": "추정(타워 안 보임) — 방향 영향 적은 조건만",
+  "base_datetime": "2025-10-08 14:00",
+  "subjects": "the pinwheels, the rope fences and wooden posts, the dirt paths, the small pavilion at the end of the path, the stone monument, the street lamps, ",
+  "subjects_short": "the pinwheels and the paths",
+  "ground": "the flower fields and the dirt paths",
+  "trees": [
+   {
+    "species": "코스모스",
+    "description": "all the flower fields between the paths, filling the ground in every direction of the panorama"
+   },
+   {
+    "species": "단풍나무",
+    "description": "every deciduous tree around the flower fields, in every direction of the panorama"
+   }
+  ],
+  "scene": "8_4"
+ },
+ "gate": {
+  "name": "세계평화의문",
+  "spot": "gate",
+  "heading": 33,
+  "how": "롯데월드타워 방위로 계산",
+  "base_datetime": "2025-10-08 14:00",
+  "subjects": "the World Peace Gate (two massive white pillars holding up a wide wing-shaped roof whose underside is painted in red, blue and other colors), the round stone monument with its low chain fence in the foreground, the two low round concrete lamp stands on the plaza, the row of short white posts along the lawn, the high-rise office buildings, the apartments and the tall tower in the distance, ",
+  "subjects_short": "the World Peace Gate",
+  "ground": "the stone-paved plaza",
+  "trees": [
+   {
+    "species": "활엽수",
+    "description": "every tree around the plaza, in every direction of the panorama"
+   },
+   {
+    "species": "잔디",
+    "description": "the strips of lawn along the plaza"
+   }
+  ],
+  "lamps": {
+   "desc": "the plaza lights",
+   "glow": "dim"
+  },
+  "scene": "1_1"
+ },
+ "thumb": {
+  "name": "엄지손가락 근처(소마미술관 앞)",
+  "spot": "thumb",
+  "heading": 120,
+  "how": "추정(타워 가려짐, 1_1의 빌딩 무리로 맞춤)",
+  "base_datetime": "2025-10-08 14:00",
+  "subjects": "the museum building with its dark wooden facade and entrance, the young trees with their wooden support stakes, the lawn with the low dark sculptures, the paved paths with the yellow tactile strips and the orange bicycle lane, the benches, the high-rise buildings in the distance, ",
+  "subjects_short": "the museum and the lawn",
+  "ground": "the paved paths and the lawn",
+  "trees": [
+   {
+    "species": "활엽수",
+    "description": "every deciduous tree in the panorama, including the young staked trees"
+   },
+   {
+    "species": "잔디",
+    "description": "the whole lawn and the grass strips"
+   }
+  ],
+  "lamps": {
+   "desc": "the path lights",
+   "glow": "dim"
+  },
+  "scene": "4_1"
+ },
+ "moat": {
+  "name": "몽촌해자",
+  "spot": "moat",
+  "heading": 259,
+  "how": "롯데월드타워 방위로 계산",
+  "base_datetime": "2025-10-08 14:00",
+  "subjects": "the moat pond with its reflections and reeds, the grassy earthen slopes around it, the trees, the white high-rise hotel, the apartments, the tall tower and the city skyline in the distance, ",
+  "subjects_short": "the moat pond and the slopes",
+  "ground": "the grassy slopes",
+  "trees": [
+   {
+    "species": "활엽수",
+    "description": "every deciduous tree around the moat, in every direction of the panorama"
+   },
+   {
+    "species": "잔디",
+    "description": "all the grass on the earthen slopes"
+   }
+  ],
+  "lamps": "none",
+  "scene": "7_2"
+ },
+ "toseong": {
+  "name": "몽촌토성",
+  "spot": "toseong",
+  "heading": 321,
+  "how": "롯데월드타워 방위로 계산",
+  "base_datetime": "2025-10-08 14:00",
+  "subjects": "the large grassy earthen mound of the fortress wall, the trees on top of it and around it, the paths and the wooden fence, the white monument on the right, the distant buildings and the tall tower, ",
+  "subjects_short": "the grassy fortress mound",
+  "ground": "the grassy mound",
+  "trees": [
+   {
+    "species": "활엽수",
+    "description": "every deciduous tree around the mound, in every direction of the panorama"
+   },
+   {
+    "species": "잔디",
+    "description": "all the grass covering the mound and the ground"
+   }
+  ],
+  "lamps": "none",
+  "scene": "6_3"
+ },
+ "lake": {
+  "name": "88호수",
+  "spot": "lake",
+  "heading": 103,
+  "how": "체조경기장 지붕 방위로 계산",
+  "base_datetime": "2025-10-08 14:00",
+  "subjects": "the lake with its reeds and shrubs, the paved paths, the low rope fence, the tall white patterned sculpture tower at the edge, the small sign boards, the stadium roof in the distance, ",
+  "subjects_short": "the lake and the paths",
+  "ground": "the lawns and the paths",
+  "trees": [
+   {
+    "species": "활엽수",
+    "description": "every deciduous tree around the lake, in every direction of the panorama"
+   },
+   {
+    "species": "잔디",
+    "description": "the lawns on both sides of the paths"
+   }
+  ],
+  "lamps": {
+   "desc": "the path lights",
+   "glow": "dim"
+  },
+  "scene": "14_1"
+ }
+}

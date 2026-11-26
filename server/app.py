@@ -5,6 +5,8 @@
     → 현재 shared 템플릿으로 조건 계산 → 프롬프트 → Gemini(기본 Nano Banana Pro) 이미지 편집
     → { image_url, prompt_version, model, conditions, summary_ko, cached, ... }
   GET /api/images/<key>/<gen_0.jpg>   생성 이미지
+  GET /api/vr?spot=<id>&datetime=...   360° VR 예상 파노라마(9경 전체, 2K) → { image_url, base_url, ... }
+  GET /api/vr/base/<spot>.jpg          360° 원본(한국체육산업개발 사이버 투어)
   GET /api/health
 실험실: /api/lab/... (server/lab/routes.py, 비밀번호 필요)
 프론트: dist/ 가 있으면 같은 서버에서 내준다(터널 하나로 접속).
@@ -30,6 +32,7 @@ from .forecast.common import env_key, log
 from .forecast.generate import model_info, generate_one
 from .lab import core
 from . import photo_score
+from . import pano
 from .lab.routes import router as lab_router
 
 SERVER = Path(__file__).resolve().parent
@@ -232,10 +235,77 @@ async def forecast(spot: str = Query(...), datetime_: str = Query(..., alias="da
         return body
 
 
+@app.get("/api/vr")
+async def vr(spot: str = Query(...), datetime_: str = Query(..., alias="datetime")):
+    """360° 예상 파노라마. 캐시·하루 한도·동시 요청 잠금은 /api/forecast와 같다(한도는 함께 센다)."""
+    if spot not in pano.scenes():
+        raise HTTPException(404, f"360° 장면이 없는 스팟: {spot}")
+    if not DT_RE.match(datetime_):
+        raise HTTPException(400, "datetime 형식은 YYYY-MM-DDTHH:00 (한국 시간)")
+    dt = core.parse_dt(datetime_)
+    now = datetime.now(KST)
+    if not (now.date() - timedelta(days=MAX_DAYS_BACK) <= dt.date() <= now.date() + timedelta(days=MAX_DAYS_AHEAD)):
+        raise HTTPException(400, "1년 전부터 1년 뒤까지만 고를 수 있어요")
+    tpl = core.shared_template()
+    model_id = model_info(MODEL)["id"]
+    key = cache_key(f"vr_{spot}", dt, tpl["id"], model_id, pano.version(spot))
+    out_dir = CACHE / key
+    result_file = out_dir / "result.json"
+
+    def cached():
+        if result_file.exists():
+            r = json.loads(result_file.read_text(encoding="utf-8"))
+            r["cached"] = True
+            return r
+        return None
+
+    if (r := cached()) is not None:
+        return r
+    lock = _locks.setdefault(key, asyncio.Lock())
+    async with lock:
+        if (r := cached()) is not None:
+            return r
+        await reserve_call()
+        calls = 1
+        try:
+            c = await run_in_threadpool(pano.compose, spot, datetime_, core.template_texts(tpl))
+            g = await run_in_threadpool(pano.generate, c["prompt"], spot, c.get("ref"), MODEL, out_dir / "pano.jpg")
+            calls = g["attempts"]
+            if not g["ok"]:
+                err = g.get("error", "")
+                if "402" in err or "RESOURCE_EXHAUSTED" in err:
+                    raise HTTPException(503, "AI 이미지 생성 크레딧이 모두 소진되어 지금은 새 360°를 만들 수 없어요.")
+                raise HTTPException(502, "360° 예상 이미지를 만들지 못했어요. 잠시 뒤 다시 시도해 주세요.")
+            (out_dir / "prompt.txt").write_text(c["prompt"] + "\n", encoding="utf-8")
+        except HTTPException:
+            raise
+        except ValueError as ex:
+            raise HTTPException(422, str(ex)[:200])
+        except Exception:
+            log.exception("vr 실패")
+            raise HTTPException(502, "날씨 자료를 불러오거나 360°를 만드는 중 문제가 생겼어요. 잠시 뒤 다시 시도해 주세요.")
+        finally:
+            await settle_calls(calls)
+        body = build_response(c, key, "pano.jpg", tpl, model_id)
+        sc = pano.scene(spot)
+        body.update(base_url=f"/api/vr/base/{spot}.jpg", heading=sc["heading"], scene=sc["scene"], scene_name=sc["name"])
+        result_file.write_text(json.dumps(body, ensure_ascii=False, indent=1), encoding="utf-8")
+        body["cached"] = False
+        return body
+
+
+@app.get("/api/vr/base/{fname}")
+def vr_base(fname: str):
+    m = re.fullmatch(r"([a-z0-9]+)\.jpg", fname)
+    if not m or m[1] not in pano.scenes():
+        raise HTTPException(404)
+    return FileResponse(pano.base_path(m[1]), headers={"Cache-Control": "public, max-age=86400"})
+
+
 @app.get("/api/images/{key}/{fname}")
 def image(key: str, fname: str):
     # 생성 이미지 파일만 내준다 (프롬프트·결과 JSON은 노출하지 않음)
-    if not re.fullmatch(r"[A-Za-z0-9._-]+", key) or not re.fullmatch(r"gen_\d+(_orig)?\.(png|jpg)", fname):
+    if not re.fullmatch(r"[A-Za-z0-9._-]+", key) or not re.fullmatch(r"(gen_\d+(_orig)?|pano)\.(png|jpg)", fname):
         raise HTTPException(404)
     p = (CACHE / key / fname).resolve()
     if CACHE.resolve() not in p.parents or not p.exists():

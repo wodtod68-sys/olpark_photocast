@@ -1,13 +1,14 @@
 import type { ReactNode } from 'react';
 import styles from './AppShell.module.css';
 
-export type Tab = 'home' | 'map' | 'spots';
+export type Tab = 'home' | 'image' | 'vr';
 
-const TABS: { id: Tab; href: string; label: string; icon: ReactNode }[] = [
+const TABS: { id: Tab; href: string; label: string; long: string; icon: ReactNode }[] = [
   {
     id: 'home',
     href: '#/',
     label: '오늘',
+    long: '오늘',
     icon: (
       <svg viewBox="0 0 24 24" aria-hidden>
         <circle cx="12" cy="12" r="4.2" />
@@ -16,26 +17,28 @@ const TABS: { id: Tab; href: string; label: string; icon: ReactNode }[] = [
     ),
   },
   {
-    id: 'map',
-    href: '#/map',
-    label: '지도',
+    id: 'image',
+    href: '#/image',
+    label: '이미지 만들기',
+    long: '이미지 만들기',
     icon: (
       <svg viewBox="0 0 24 24" aria-hidden>
-        <path d="M12 21.5s-6.5-6.1-6.5-11.2a6.5 6.5 0 0 1 13 0c0 5.1-6.5 11.2-6.5 11.2Z" />
-        <circle cx="12" cy="10.2" r="2.4" />
+        <rect x="3" y="5" width="18" height="14" rx="1.5" />
+        <circle cx="8.5" cy="10" r="1.8" />
+        <path d="m4 17.5 5-5 3.5 3.5 2.5-2.5 5 4.5" />
       </svg>
     ),
   },
   {
-    id: 'spots',
-    href: '#/spots',
-    label: '9경',
+    id: 'vr',
+    href: '#/vr',
+    label: 'VR 만들기',
+    long: '360° VR 만들기',
     icon: (
       <svg viewBox="0 0 24 24" aria-hidden>
-        <rect x="3" y="3" width="7.5" height="7.5" rx="1" />
-        <rect x="13.5" y="3" width="7.5" height="7.5" rx="1" />
-        <rect x="3" y="13.5" width="7.5" height="7.5" rx="1" />
-        <rect x="13.5" y="13.5" width="7.5" height="7.5" rx="1" />
+        <ellipse cx="12" cy="12" rx="9" ry="3.6" />
+        <path d="M12 3a9 9 0 1 1 0 18 9 9 0 1 1 0-18Z" />
+        <path d="M12 3c2.3 2.4 3.4 5.4 3.4 9s-1.1 6.6-3.4 9c-2.3-2.4-3.4-5.4-3.4-9S9.7 5.4 12 3Z" />
       </svg>
     ),
   },
@@ -54,7 +57,7 @@ export function AppShell({ active, masthead, children }: { active: Tab; masthead
           {TABS.map((t) => (
             <a key={t.id} href={t.href} className={styles.sideItem} aria-current={t.id === active ? 'page' : undefined}>
               {t.icon}
-              {t.id === 'spots' ? '9경 스팟' : t.label}
+              {t.long}
             </a>
           ))}
         </nav>

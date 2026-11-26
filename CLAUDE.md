@@ -26,19 +26,24 @@ npm install && npm run dev -- --port 5173
 ## 구조
 ```
 src/                      프론트 (Vite + React 19 + TS, CSS Modules, 라우터 없이 해시 주소)
-  App.tsx                 #/ 오늘 · #/map 지도 · #/spots 9경 목록 → #/spot/<id> 날짜·시간 → #/spot/<id>/<YYYY-MM-DD>/<시> 결과, #/lab 실험실(lazy)
-  route.ts                결과 화면 해시 만들기
+  App.tsx                 메뉴 3개: #/ 오늘 · #/image 이미지 만들기 · #/vr 360° VR 만들기. 각각 지도(#/image, #/vr)·9경 목록(/list)
+                          이미지: #/spot/<id> 날짜·시간 → #/spot/<id>/<YYYY-MM-DD>/<시> / VR: #/vr/<id> → #/vr/<id>/<날짜>/<시>.
+                          예전 #/map·#/spots는 이미지 지도·목록으로. #/lab 실험실(lazy)
+  route.ts                해시 만들기(pickHash·resultHash·browseHash, mode = image | vr)
   components/             AppShell(데스크톱 왼쪽 메뉴 / 폰 아래 탭), HomeScreen(서비스 소개 + 오늘 사진 날씨 점수),
                           MapScreen(Leaflet + OpenStreetMap 실제 지도, 9경 마커), SpotsScreen(9경 카드), SpotThumb(사진 없으면 자리표시),
-                          PickScreen·WhenPicker(날짜·시간), ResultScreen·ForecastImage(결과 이미지+요약 줄), CrowdReading(혼잡도), TopBar
-  data/api.ts             화면이 부르는 함수: getSpots(), getForecast()(서버 이미지 + mock 혼잡도, 실패 시 자리표시), getToday()(/api/today)
+                          PickScreen·WhenPicker(날짜·시간), ResultScreen·ForecastImage(결과 이미지+요약 줄), CrowdReading(혼잡도), TopBar,
+                          VrScreen(lazy, Pannellum 2.5.6 360° 보기, 예상/원본 전환, 나침반), ViewSwitch(지도/9경 목록 전환 + 모드별 문구)
+  data/api.ts             화면이 부르는 함수: getSpots(), getForecast()(서버 이미지 + mock 혼잡도, 실패 시 자리표시), getToday()(/api/today), getVr()(/api/vr, 실패 시 원본 360°)
   data/spots.ts           9경 9곳(이름·설명·위경도·사진·ready). ready=false인 5곳은 기준 사진 없음(현장 촬영 예정)
   data/mock.ts            혼잡도 계산과 자리표시 이미지 — 혼잡도는 아직 가짜
   data/types.ts           Spot, Forecast(conditions·summary·status·note 포함)
   lab/                    프롬프트 실험실 화면 (실험·기록·그리드/검증 세트·실제 사진 탭). 서비스 화면과 번들 분리
   styles/                 공통 CSS 토큰(base.css)
 server/
-  app.py                  공개 API: GET /api/forecast, /api/today, /api/health, /api/images/<key>/<file>. dist/ 서빙. 캐시·하루 한도·잠금
+  app.py                  공개 API: GET /api/forecast, /api/vr, /api/vr/base/<id>.jpg, /api/today, /api/health, /api/images/<key>/<file>. dist/ 서빙. 캐시·하루 한도·잠금
+  pano.py                 360° VR: 장면 표 → 모델 v1 프롬프트를 360°용으로 손질(출발 상태 = 360° 촬영 시점, 나침반 해 방향) → nb2.1 2K → 이음새 맞춤
+  pano_data/              360° 원본 9장(<장면>.jpg 4096×2048, 한국체육산업개발 사이버 투어, 사용 허락) + scenes.json(스팟별 장면·방위·지킬 대상·수목)
   photo_score.py          홈 '오늘 사진 날씨': 06~21시 시간별 날씨 + 사진 점수(빛 단계·하늘·연무·강수 가감점, 경험 규칙). 생성 없음, 30분 캐시
   lab/                    실험실 API(/api/lab/*): core.py(로직), routes.py, db.py(SQLite server/lab.db)
   forecast/               예상 이미지 모델 (아래). ★ 원본은 다른 폴더 — "모델 코드 수정 규칙" 참고
@@ -46,6 +51,7 @@ server/
   base_photos/<id>.jpg    생성에 쓰는 기준 사진 (아이폰 원본 → 1152×1536, GPS 제거)
   ref_photos/             꽃 단계 참조 사진 (양귀비·코스모스·장미 등, 두 번째 이미지로 첨부)
 public/images/<id>.jpg    화면 썸네일용 사진
+public/pano/<id>.jpg      360° 원본 미리보기(1600×800, 목록·날짜 화면)
 lab_templates/            실험실 템플릿 내보내기 파일 (가져오기로 공유)
 scripts/                  start_lab.sh(빌드+서버+터널), install_cloudflared.sh, import_basephotos.py
 ```
@@ -84,6 +90,12 @@ scripts/                  start_lab.sh(빌드+서버+터널), install_cloudflare
 - 실험실 템플릿은 각자 `server/lab.db`에 있다. 공유는 `lab_templates/`의 yaml 내보내기/가져오기.
 - 프롬프트 작성 교훈: 이미지 모델은 부정문을 잘 못 따른다 — "X 금지"라고 X를 적으면 오히려 X가 그려진다(예: "bollards"). 개수·위치를 못 박아도 새 물체가 생긴다.
   YAML에서 키 이름 `on`/`off`/`yes`/`no`는 true/false로 읽히니 쓰지 않는다.
+
+`GET /api/vr?spot=<id>&datetime=YYYY-MM-DDTHH:00` → `{ image_url, base_url, heading, summary_ko, basis, conditions, ... }`
+- 9경 모두 가능. 첫 생성 30초~1분, 장당 약 $0.05(2K). 캐시·잠금 같고, 하루 한도는 /api/forecast와 **함께** 센다.
+- 캐시 키에 장면 표·원본 해시가 들어가 `scenes.json`을 고치면 새로 만든다.
+- 사진이 없는 5곳(gate·thumb·moat·toseong·lake)은 나홀로나무 설정에 좌표·조명만 바꿔 쓴다. thumb은 엄지손가락 장면이 없어 바로 옆 소마미술관 앞(4_1).
+- 가운데 방위: 롯데월드타워·체조경기장으로 계산(1_1·5_1·6_3·7_2·14_1·15_1), 추정(4_1·8_4·9_1).
 
 ## 서비스 UI 작업할 때 알아 둘 것
 - 날짜 선택 `WhenPicker.tsx`: 오늘~13일 뒤는 칸(예보), 그 밖은 "다른 날짜" 달력(1년 전~1년 뒤: 지난 날 = 실제 기록, 2주 넘는 미래 = 작년 같은 날 날씨). 시각 제한 없음. 서버 `MAX_DAYS_BACK`·`MAX_DAYS_AHEAD` = 366.

@@ -12,7 +12,13 @@ export interface Spot {
   latlng: [number, number];
   // true = 기준 사진이 있어 AI 예상 이미지를 만들 수 있는 곳 (server/base_photos/<id>.jpg)
   ready: boolean;
+  // 360° VR 원본(한국체육산업개발 사이버 투어) 미리보기, public/ 기준. 9경 모두 있다.
+  // panoNote: 9경 자리와 360° 촬영 자리가 다를 때 안내(예: '근처 장면')
+  pano: { src: string; note?: string };
 }
+
+// 만들기 종류: 사진 한 장(이미지) / 360° 파노라마(VR)
+export type Mode = 'image' | 'vr';
 
 export type CrowdLevel = '여유' | '보통' | '약간 붐빔' | '붐빔';
 
@@ -83,4 +89,17 @@ export interface TodayWeather {
   sun: { sunrise: string | null; sunset: string | null; golden_start: string | null; blue_end: string | null };
   hours: TodayHour[];
   source: string;
+}
+
+// 360° VR 예상 파노라마 (GET /api/vr)
+export interface VrForecast {
+  spotId: string;
+  datetime: string;
+  status: 'ready' | 'fallback';
+  src: string; // 예상 파노라마 (실패 시 원본)
+  baseSrc: string; // 원본 파노라마
+  heading: number; // 파노라마 가운데가 보는 방위(진북 기준) — 나침반
+  summary?: string;
+  basis?: WeatherBasis;
+  note?: string;
 }

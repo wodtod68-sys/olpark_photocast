@@ -162,9 +162,19 @@ export function HomeScreen({ spots, onPickTime }: Props) {
             <b>2</b> 날짜·시간 고르기
           </li>
           <li>
-            <b>3</b> AI 예상 이미지 보기
+            <b>3</b> AI 예상 이미지 또는 360° VR 보기
           </li>
         </ol>
+        <div className={styles.ctas}>
+          <a href="#/image" className={styles.cta}>
+            이미지 만들기
+            <span>그 시간의 예상 사진 한 장</span>
+          </a>
+          <a href="#/vr" className={styles.cta}>
+            360° VR 만들기
+            <span>9경 모두, 끌어서 사방을 둘러보기</span>
+          </a>
+        </div>
       </section>
 
       <TodayCard onPickTime={onPickTime} />
@@ -172,7 +182,7 @@ export function HomeScreen({ spots, onPickTime }: Props) {
       <section className={styles.spots}>
         <div className={styles.spotsHead}>
           <h2 className={styles.h2}>지금 예상 이미지를 볼 수 있는 곳</h2>
-          <a href="#/spots" className={styles.more}>
+          <a href="#/image/list" className={styles.more}>
             9경 모두 보기 →
           </a>
         </div>

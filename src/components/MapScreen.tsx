@@ -1,15 +1,20 @@
 import { useEffect, useRef } from 'react';
 import L from 'leaflet';
 import 'leaflet/dist/leaflet.css';
-import type { Spot } from '../data/types';
+import type { Mode, Spot } from '../data/types';
+import { pickHash } from '../route';
+import { MODE_TEXT, ViewSwitch } from './ViewSwitch';
 import { PARK_CENTER } from '../data/spots';
 import styles from './MapScreen.module.css';
 
 const esc = (s: string) => s.replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]!);
 
-// 실제 지도(OpenStreetMap) 위에 9경 번호 마커. 누르면 이름과 '보러 가기' 말풍선
-export function MapScreen({ spots }: { spots: Spot[] }) {
+// 실제 지도(OpenStreetMap) 위에 9경 번호 마커. 누르면 이름과 '만들기' 말풍선.
+// mode: image = 기준 사진이 있는 곳만 진하게, vr = 9경 모두 360° 원본이 있어 모두 진하게
+export function MapScreen({ spots, mode }: { spots: Spot[]; mode: Mode }) {
   const box = useRef<HTMLDivElement>(null);
+
+  const ok = (s: Spot) => mode === 'vr' || s.ready;
 
   useEffect(() => {
     if (!box.current || !spots.length) return;
@@ -23,7 +28,7 @@ export function MapScreen({ spots }: { spots: Spot[] }) {
     for (const s of spots) {
       const icon = L.divIcon({
         className: '',
-        html: `<span class="${styles.pin}" data-ready="${s.ready}">${s.no}</span>`,
+        html: `<span class="${styles.pin}" data-ready="${ok(s)}">${s.no}</span>`,
         iconSize: [40, 40],
         iconAnchor: [20, 20],
         popupAnchor: [0, -18],
@@ -34,33 +39,49 @@ export function MapScreen({ spots }: { spots: Spot[] }) {
           `<div class="${styles.pop}">
              <span class="${styles.popNo}">${s.no}경</span>
              <strong>${esc(s.name)}</strong>
-             <a href="#/spot/${s.id}">${s.ready ? 'AI 예상 이미지 보기 →' : '스팟 정보 보기 (사진 준비 중) →'}</a>
+             <a href="${pickHash(mode, s.id)}">${ok(s) ? MODE_TEXT[mode].go : '스팟 정보 보기 (사진 준비 중) →'}</a>
            </div>`,
           { closeButton: false },
         );
     }
-    map.fitBounds(L.latLngBounds(spots.map((s) => s.latlng)).pad(0.12));
+    // 위쪽 제목 상자에 마커가 가리지 않게 위를 더 띄운다
+    map.fitBounds(L.latLngBounds(spots.map((s) => s.latlng)), { paddingTopLeft: [30, 110], paddingBottomRight: [30, 30] });
     return () => {
       map.remove();
     };
-  }, [spots]);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [spots, mode]);
 
   return (
     <main className={styles.wrap}>
       <div ref={box} className={styles.map} role="application" aria-label="올림픽공원 9경 지도" />
-      <p className={styles.legend}>
-        <span>
-          <i className={styles.dotReady} /> AI 예상 이미지
-        </span>
-        <span>
-          <i className={styles.dotSoon} /> 사진 준비 중
-        </span>
-      </p>
+      <div className={styles.head}>
+        <div className={styles.headRow}>
+          <h1 className={styles.title}>{MODE_TEXT[mode].title}</h1>
+          <ViewSwitch mode={mode} view="map" />
+        </div>
+        <p className={styles.legend}>
+          {mode === 'vr' ? (
+            <span>
+              <i className={styles.dotReady} /> 9경 모두 360° VR을 만들 수 있어요
+            </span>
+          ) : (
+            <>
+              <span>
+                <i className={styles.dotReady} /> AI 예상 이미지
+              </span>
+              <span>
+                <i className={styles.dotSoon} /> 사진 준비 중
+              </span>
+            </>
+          )}
+        </p>
+      </div>
       {/* 지도를 못 쓰는 사람을 위한 같은 목록 */}
       <ul className="visually-hidden">
         {spots.map((s) => (
           <li key={s.id}>
-            <a href={`#/spot/${s.id}`}>
+            <a href={pickHash(mode, s.id)}>
               {s.no}경 {s.name}
             </a>
           </li>

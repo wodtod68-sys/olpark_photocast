@@ -1,0 +1,18 @@
+.switch {
+  display: inline-flex;
+  border: 1px solid var(--ink);
+  background: var(--paper);
+}
+
+.switch a {
+  padding: 6px 14px;
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--ink);
+  text-decoration: none;
+}
+
+.switch a[aria-current='page'] {
+  background: var(--ink);
+  color: var(--paper);
+}

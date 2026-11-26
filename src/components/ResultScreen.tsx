@@ -10,7 +10,7 @@ import styles from './ResultScreen.module.css';
 const WEEKDAYS = ['일', '월', '화', '수', '목', '금', '토'];
 
 // 이 이미지가 어떤 날씨 자료로 만들어졌는지 한 줄로
-function basisText(b: WeatherBasis): string {
+export function basisText(b: WeatherBasis): string {
   if (b.kind === 'last_year' && b.date) {
     const [y, m, d] = b.date.split('-').map(Number);
     return `예보가 없는 먼 날짜라 ${y}년 ${m}월 ${d}일(작년 같은 날)의 실제 날씨로 계절 분위기를 보여 줘요. 해 위치와 나무·꽃은 고른 날짜 기준이에요.`;

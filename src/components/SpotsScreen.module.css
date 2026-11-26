@@ -15,6 +15,14 @@
   line-height: 1.2;
 }
 
+.headRow {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
 .lead {
   max-width: 40em;
   margin-top: 8px;
@@ -53,6 +61,7 @@
 
 .thumb {
   flex: none;
+  object-fit: cover;
   width: 96px;
   height: 96px;
   font-size: 15px;

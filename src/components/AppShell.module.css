@@ -139,7 +139,7 @@
   }
 
   .sideItem[aria-current='page'] {
-    background: var(--ink);
+    background: var(--chip-on);
     color: #fff;
   }
 }

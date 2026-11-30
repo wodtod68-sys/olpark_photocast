@@ -1,18 +1,21 @@
 :root {
-  /* 버전 4: DESIGN.md(awesome-design-md / pinterest). 따뜻한 크림색 바탕이 사진 뒤로 물러나고,
-     빨강은 주요 버튼·지금 탭에만. 둥글기는 16px·32px·알약 세 가지뿐 */
+  /* 버전 4 + 올림픽공원 색: 구조는 pinterest(DESIGN.md) 그대로, 색만 올림픽공원 로고 고리·누리집 실측값.
+     로고 #3C664E(짙은 초록) #66A842 #54A24E(초록) #BAC042(연두) #6CBAD8(하늘), 로고 글자 #181818 */
   --paper: #ffffff;
-  --surface-soft: #fbfbf9;
-  --paper-deep: #f6f6f3; /* surface-card */
-  --secondary-bg: #e5e5e0;
-  --ink: #000000;
-  --ink-soft: #211922;
-  --ink-2: #62625b; /* mute */
-  --ink-3: #91918c; /* ash */
-  --rule: #dadad3;
-  --accent: #e60023;
-  --accent-pressed: #cc001f;
-  --focus: #435ee5;
+  --surface-soft: #f7f9f4; /* 첫 띠: 크림 → 아주 옅은 잎색 */
+  --paper-deep: #eef3ea; /* 카드·칩 바탕 */
+  --secondary-bg: #dfe8d8; /* 보조 버튼 */
+  --ink: #181818;
+  --ink-soft: #1f2a22;
+  --ink-2: #5c6660;
+  --ink-3: #87918b;
+  --rule: #d6dfd2;
+  --accent: #3c664e; /* 빨강 → 로고 짙은 초록 (흰 바탕 대비 6.6:1) */
+  --accent-pressed: #2f5240;
+  --chip-on: #3c664e; /* 고른 칩·지금 메뉴: 검정 → 초록 */
+  --lime: #bac042; /* 추천 시간 */
+  --sky: #6cbad8;
+  --focus: #2f8fb8; /* 포커스 테두리: 로고 하늘색을 어둡게(대비 확보) */
   --r-md: 16px;
   --r-lg: 32px;
 
@@ -120,8 +123,8 @@ button:disabled {
 }
 
 ::selection {
-  background: var(--ink);
-  color: var(--paper);
+  background: #d9e8b8;
+  color: var(--ink);
 }
 
 html {

@@ -27,7 +27,7 @@ from . import db
 
 KST = ZoneInfo("Asia/Seoul")
 SPOTS_DIR = FC / "spots"
-SPOT_IDS = ["rose", "wild", "gyeong4", "naholo"]
+SPOT_IDS = ["rose", "wild", "gyeong4", "naholo", "gate", "thumb", "moat", "toseong", "lake"]
 IMG_DIR = db.DATA / "images"
 REAL_DIR = db.DATA / "real"
 PANEL_DIR = db.DATA / "panels"

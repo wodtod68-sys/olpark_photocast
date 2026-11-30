@@ -1,14 +1,14 @@
 // 화면은 이 세 함수만 부른다. 실제 모델 결과가 오면 이 파일의 구현만 바꾼다.
 import type { Forecast, Spot, TodayWeather, VrForecast } from './types';
 import { mockForecast } from './mock';
-import { SPOTS } from './spots';
+import { ALL_PLACES } from './spots';
 
 // AI 예상 이미지 서버 주소. 설정돼 있으면 서버를 부른다.
 // 개발: 빈 값(VITE_API_BASE=)이면 vite 프록시(/api → localhost:8000)를 탄다.
 const API_BASE: string | undefined = import.meta.env.VITE_API_BASE;
 
 export async function getSpots(): Promise<Spot[]> {
-  return SPOTS;
+  return ALL_PLACES;
 }
 
 // datetime: 'YYYY-MM-DDTHH:00' (한국 시간)
@@ -22,7 +22,7 @@ export async function getForecast(spotId: string, datetime: string): Promise<For
     const res = await fetch(`${API_BASE}/api/forecast?${query}`);
     const body = await res.json().catch(() => null);
     if (!res.ok) throw new Error(body?.detail ?? `서버 응답 ${res.status}`);
-    const name = SPOTS.find((s) => s.id === spotId)?.name ?? spotId;
+    const name = ALL_PLACES.find((s) => s.id === spotId)?.name ?? spotId;
     return {
       ...mock,
       image: { src: `${API_BASE}${body.image_url}`, alt: `${name} 예상 배경 (AI 생성 이미지)` },
@@ -48,7 +48,7 @@ export async function getToday(): Promise<TodayWeather> {
 
 // 360° VR 예상 파노라마. 만드는 데 30초~1분. 서버가 없거나 실패하면 원본 파노라마와 사유를 넘긴다
 export async function getVr(spotId: string, datetime: string): Promise<VrForecast> {
-  const spot = SPOTS.find((s) => s.id === spotId);
+  const spot = ALL_PLACES.find((s) => s.id === spotId);
   const preview = `${import.meta.env.BASE_URL}${spot?.pano.src ?? ''}`;
   const fallback = (note: string, baseSrc = preview): VrForecast => ({
     spotId, datetime, status: 'fallback', src: baseSrc, baseSrc, heading: 0, note,

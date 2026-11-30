@@ -59,7 +59,8 @@
 }
 
 .dotReady,
-.dotSoon {
+.dotSoon,
+.dotExtra {
   display: inline-block;
   width: 12px;
   height: 12px;
@@ -73,6 +74,14 @@
 .dotSoon {
   background: var(--paper);
   border: 2px solid var(--ink-3);
+}
+
+.dotExtra {
+  width: 10px;
+  height: 10px;
+  background: var(--ink-2);
+  border: 2px solid var(--paper);
+  box-shadow: 0 0 0 1px var(--ink-2);
 }
 
 /* 지도 마커 (Leaflet divIcon 안의 span) */
@@ -92,6 +101,15 @@
   line-height: 1;
   font-variant-numeric: tabular-nums;
   cursor: pointer;
+}
+
+/* 9경이 아닌 실외투어 장소(VR): 번호 없는 작은 점. 누르는 영역은 40px 그대로 */
+.pin[data-extra='true'] {
+  width: 22px;
+  height: 22px;
+  margin: 9px;
+  background: var(--ink-2);
+  border-width: 3px;
 }
 
 .pin[data-ready='false'] {

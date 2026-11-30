@@ -1,10 +1,11 @@
 import type { Mode, Spot } from '../data/types';
+import { spotTag } from '../data/spots';
 import { pickHash } from '../route';
 import { SpotThumb } from './SpotThumb';
 import { MODE_TEXT, ViewSwitch } from './ViewSwitch';
 import styles from './SpotsScreen.module.css';
 
-// 9경 목록 (1~9경 순서, 지도 번호와 같다). vr이면 사진 대신 360° 원본 미리보기, 9곳 모두 가능
+// 9경 목록 (1~9경 순서, 지도 번호와 같다). vr이면 사진 대신 360° 원본 미리보기, 9경 + 실외투어 장소 모두 가능
 export function SpotsScreen({ spots, mode, pending }: { spots: Spot[]; mode: Mode; pending: string | null }) {
   const ok = (s: Spot) => mode === 'vr' || s.ready;
   return (
@@ -29,7 +30,7 @@ export function SpotsScreen({ spots, mode, pending }: { spots: Spot[]; mode: Mod
               <div className={styles.body}>
                 <h2 className={styles.name}>{s.name}</h2>
                 <p className={styles.tags}>
-                  <span className={styles.no}>{s.no}경</span>
+                  <span className={styles.no}>{spotTag(s)}</span>
                   {mode === 'vr' ? (
                     <span className={styles.ready}>360° VR</span>
                   ) : s.ready ? (
@@ -46,7 +47,7 @@ export function SpotsScreen({ spots, mode, pending }: { spots: Spot[]; mode: Mod
       <p className={styles.credit}>
         {mode === 'vr'
           ? '360° 원본: 한국체육산업개발 올림픽공원 사이버 투어 (사용 허락)'
-          : '사진 출처: 한국관광재단 · 공공누리 제1유형, 4경은 직접 촬영'}
+          : '사진 출처: 6·8·9경 한국관광재단 · 공공누리 제1유형, 나머지는 직접 촬영'}
       </p>
     </main>
   );

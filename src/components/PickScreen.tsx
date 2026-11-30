@@ -1,4 +1,5 @@
 import type { Mode, Spot } from '../data/types';
+import { spotTag } from '../data/spots';
 import { browseHash, pickHash, resultHash } from '../route';
 import { MODE_TEXT } from './ViewSwitch';
 import { SpotThumb } from './SpotThumb';
@@ -39,7 +40,7 @@ export function PickScreen({ spot, mode, back, today, date, hour, onChange }: Pr
         </figure>
         <main className={styles.page}>
           <header className={styles.head}>
-            <span className={styles.no}>{spot.no}경</span>
+            <span className={styles.no}>{spotTag(spot)}</span>
             <h1 className={styles.name}>{spot.name}</h1>
             <p className={styles.desc}>{spot.description}</p>
             {mode === 'vr' && spot.pano.note && <p className={styles.panoNote}>{spot.pano.note}</p>}

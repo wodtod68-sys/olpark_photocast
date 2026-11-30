@@ -2,7 +2,8 @@
 // ready = 기준 사진이 있어 AI 예상 이미지를 만들 수 있는 곳. 나머지는 현장 사진을 찍은 뒤
 //   server/base_photos/<id>.jpg + server/forecast/spots/<id>.yaml + public/images/<id>.jpg 를 넣고 ready: true 로 바꾼다.
 // pano = 360° VR 원본 미리보기(public/pano/<id>.jpg). 원본은 server/pano_data/, 장면 표는 server/pano_data/scenes.json.
-// 좌표: 사진이 있는 곳은 스팟 설정(yaml)·OpenStreetMap, 나머지는 공원 안내 지도의 9경 핀을 실제 좌표에 맞춘 값(오차 약 50m).
+// 좌표: 기준 사진을 찍은 자리(스팟 설정 yaml, 1·2·3·5·7경은 2026-11-29 아이폰 나침반 실측).
+// VR_PLACES = 9경은 아니지만 사이버 투어에 360°가 있는 실외 장소(VR 만들기에서만). 좌표는 공원 지도에 맞춘 값(오차 약 100m).
 import type { Spot } from './types';
 
 const KTO = '한국관광재단 · 공공누리 제1유형';
@@ -13,8 +14,9 @@ export const SPOTS: Spot[] = [
     no: 1,
     name: '세계평화의 문',
     description: '서울올림픽을 기념해 세운 거대한 문. 날개를 펼친 듯한 지붕과 그 아래 화려한 천장 그림이 평화의 광장을 내려다본다.',
-    latlng: [37.5176, 127.1152],
-    ready: false,
+    photo: { src: 'images/gate.jpg', position: '50% 55%', credit: '직접 촬영 (2026-11-29)' },
+    latlng: [37.518611, 127.116389],
+    ready: true,
     pano: { src: 'pano/gate.jpg' },
   },
   {
@@ -22,17 +24,19 @@ export const SPOTS: Spot[] = [
     no: 2,
     name: '엄지손가락',
     description: '프랑스 조각가 세자르가 만든 거대한 엄지손가락 조각. 사람과 함께 찍으면 크기가 실감 난다.',
-    latlng: [37.5163, 127.1167],
-    ready: false,
-    pano: { src: 'pano/thumb.jpg', note: '엄지손가락 바로 옆 소마미술관 앞에서 찍은 360°예요' },
+    photo: { src: 'images/thumb.jpg', position: '50% 50%', credit: '직접 촬영 (2026-11-29)' },
+    latlng: [37.517222, 127.129444],
+    ready: true,
+    pano: { src: 'pano/thumb.jpg', note: '만남의 광장에서 엄지손가락 쪽을 보고 찍은 360°예요' },
   },
   {
     id: 'moat',
     no: 3,
     name: '몽촌해자 음악분수',
     description: '몽촌토성을 둘러싼 물길(해자). 잔잔한 물에 토성 언덕과 나무가 비치고, 계절에 따라 음악분수가 열린다.',
-    latlng: [37.5169, 127.1186],
-    ready: false,
+    photo: { src: 'images/moat.jpg', position: '50% 55%', credit: '직접 촬영 (2026-11-29)' },
+    latlng: [37.520556, 127.117778],
+    ready: true,
     pano: { src: 'pano/moat.jpg' },
   },
   {
@@ -51,8 +55,9 @@ export const SPOTS: Spot[] = [
     no: 5,
     name: '몽촌토성 산책로',
     description: '백제 때 흙으로 쌓은 몽촌토성 위를 따라 걷는 길. 완만한 잔디 능선과 나무 사이로 길이 이어진다.',
-    latlng: [37.5183, 127.1196],
-    ready: false,
+    photo: { src: 'images/toseong.jpg', position: '50% 50%', credit: '직접 촬영 (2026-11-29)' },
+    latlng: [37.521389, 127.118611],
+    ready: true,
     pano: { src: 'pano/toseong.jpg' },
   },
   {
@@ -71,8 +76,9 @@ export const SPOTS: Spot[] = [
     no: 7,
     name: '88호수',
     description: '공원 북쪽의 호수와 물가 정자. 잔잔한 수면에 정자와 나무, 경기장 지붕이 비친다.',
-    latlng: [37.5211, 127.1246],
-    ready: false,
+    photo: { src: 'images/lake.jpg', position: '50% 55%', credit: '직접 촬영 (2026-11-29)' },
+    latlng: [37.521667, 127.124722],
+    ready: true,
     pano: { src: 'pano/lake.jpg' },
   },
   {
@@ -97,6 +103,26 @@ export const SPOTS: Spot[] = [
     pano: { src: 'pano/rose.jpg' },
   },
 ];
+
+// 9경이 아닌 실외투어 장소 (no = 0). 기준 사진이 없어 이미지 만들기는 안 되고 360° VR만 된다
+const place = (id: string, name: string, description: string, latlng: [number, number]): Spot => ({
+  id, no: 0, name, description, latlng, ready: false, pano: { src: `pano/${id}.jpg` },
+});
+
+export const VR_PLACES: Spot[] = [
+  place('peace', '평화의 광장', '세계평화의 문 앞으로 펼쳐진 넓은 돌 광장. 문과 그 뒤 빌딩 숲이 한눈에 들어온다.', [37.5189, 127.1181]),
+  place('soma', '소마미술관', '미술관 앞 잔디밭과 조각들, 어린 나무가 줄지어 선 산책길.', [37.5163, 127.1167]),
+  place('symbol', '상징가로', '둥근 유리 건물과 분수, 흰 돌기둥이 늘어선 공원 동쪽의 길.', [37.517, 127.125]),
+  place('hanul', '한얼광장', 'KSPO DOME 앞 넓은 광장과 붉은 초승달 모양 조형물.', [37.5185, 127.1268]),
+  place('madang', '88마당', '나무로 둘러싸인 넓은 잔디마당. 멀리 롯데월드타워가 보인다.', [37.51878, 127.12476]),
+  place('velodrome', '벨로드롬', '지붕 덮인 관람석과 조명탑이 둘러싼 경기장 안 인조잔디 운동장.', [37.5157, 127.1213]),
+  place('tennis', '올림픽테니스경기장', '초록 관람석이 둘러싼 센터 코트. 경기장 너머로 아파트가 보인다.', [37.5148, 127.1277]),
+];
+
+export const ALL_PLACES: Spot[] = [...SPOTS, ...VR_PLACES];
+
+// 목록·지도 꼬리표: 9경은 'N경', 나머지는 '실외투어'
+export const spotTag = (s: Spot) => (s.no > 0 ? `${s.no}경` : '실외투어');
 
 // 지도 첫 화면 가운데
 export const PARK_CENTER: [number, number] = [37.5188, 127.1215];

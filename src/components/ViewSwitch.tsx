@@ -2,7 +2,9 @@ import type { Mode } from '../data/types';
 import { browseHash } from '../route';
 import styles from './ViewSwitch.module.css';
 
-// 지도 / 9경 목록 전환 (같은 만들기 종류 안에서)
+// 지도 / 목록 전환 (같은 만들기 종류 안에서). VR은 9경 + 실외투어 장소라 '장소 목록'
+export const LIST_LABEL: Record<Mode, string> = { image: '9경 목록', vr: '장소 목록' };
+
 export function ViewSwitch({ mode, view }: { mode: Mode; view: 'map' | 'list' }) {
   return (
     <nav className={styles.switch} aria-label="보기 방식">
@@ -10,7 +12,7 @@ export function ViewSwitch({ mode, view }: { mode: Mode; view: 'map' | 'list' })
         지도
       </a>
       <a href={browseHash(mode, 'list')} aria-current={view === 'list' ? 'page' : undefined}>
-        9경 목록
+        {LIST_LABEL[mode]}
       </a>
     </nav>
   );

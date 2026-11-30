@@ -4,13 +4,13 @@ import 'leaflet/dist/leaflet.css';
 import type { Mode, Spot } from '../data/types';
 import { pickHash } from '../route';
 import { MODE_TEXT, ViewSwitch } from './ViewSwitch';
-import { PARK_CENTER } from '../data/spots';
+import { PARK_CENTER, spotTag } from '../data/spots';
 import styles from './MapScreen.module.css';
 
 const esc = (s: string) => s.replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]!);
 
-// 실제 지도(OpenStreetMap) 위에 9경 번호 마커. 누르면 이름과 '만들기' 말풍선.
-// mode: image = 기준 사진이 있는 곳만 진하게, vr = 9경 모두 360° 원본이 있어 모두 진하게
+// 실제 지도(OpenStreetMap) 위에 9경 번호 마커(VR이면 실외투어 장소는 번호 없는 작은 마커). 누르면 이름과 '만들기' 말풍선.
+// mode: image = 기준 사진이 있는 곳만 진하게, vr = 9경·실외투어 모두 360° 원본이 있어 모두 진하게
 export function MapScreen({ spots, mode }: { spots: Spot[]; mode: Mode }) {
   const box = useRef<HTMLDivElement>(null);
 
@@ -28,16 +28,16 @@ export function MapScreen({ spots, mode }: { spots: Spot[]; mode: Mode }) {
     for (const s of spots) {
       const icon = L.divIcon({
         className: '',
-        html: `<span class="${styles.pin}" data-ready="${ok(s)}">${s.no}</span>`,
+        html: `<span class="${styles.pin}" data-ready="${ok(s)}"${s.no > 0 ? '' : ' data-extra="true"'}>${s.no > 0 ? s.no : ''}</span>`,
         iconSize: [40, 40],
         iconAnchor: [20, 20],
         popupAnchor: [0, -18],
       });
-      L.marker(s.latlng, { icon, title: `${s.no}경 ${s.name}`, riseOnHover: true })
+      L.marker(s.latlng, { icon, title: `${spotTag(s)} ${s.name}`, riseOnHover: true })
         .addTo(map)
         .bindPopup(
           `<div class="${styles.pop}">
-             <span class="${styles.popNo}">${s.no}경</span>
+             <span class="${styles.popNo}">${spotTag(s)}</span>
              <strong>${esc(s.name)}</strong>
              <a href="${pickHash(mode, s.id)}">${ok(s) ? MODE_TEXT[mode].go : '스팟 정보 보기 (사진 준비 중) →'}</a>
            </div>`,
@@ -62,9 +62,14 @@ export function MapScreen({ spots, mode }: { spots: Spot[]; mode: Mode }) {
         </div>
         <p className={styles.legend}>
           {mode === 'vr' ? (
-            <span>
-              <i className={styles.dotReady} /> 9경 모두 360° VR을 만들 수 있어요
-            </span>
+            <>
+              <span>
+                <i className={styles.dotReady} /> 9경
+              </span>
+              <span>
+                <i className={styles.dotExtra} /> 실외투어 장소 — 모두 360° VR을 만들 수 있어요
+              </span>
+            </>
           ) : (
             <>
               <span>
@@ -82,7 +87,7 @@ export function MapScreen({ spots, mode }: { spots: Spot[]; mode: Mode }) {
         {spots.map((s) => (
           <li key={s.id}>
             <a href={pickHash(mode, s.id)}>
-              {s.no}경 {s.name}
+              {spotTag(s)} {s.name}
             </a>
           </li>
         ))}

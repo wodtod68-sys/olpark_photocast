@@ -109,29 +109,25 @@
   "scene": "1_1"
  },
  "thumb": {
-  "name": "엄지손가락 근처(소마미술관 앞)",
+  "name": "엄지손가락(만남의 광장)",
   "spot": "thumb",
-  "heading": 120,
-  "how": "추정(타워 가려짐, 1_1의 빌딩 무리로 맞춤)",
+  "scene": "13_1",
+  "heading": 300,
+  "how": "추정(엄지손가락이 가운데, 2경 사진 나침반 311°와 공원 지도로 맞춤)",
   "base_datetime": "2025-10-08 14:00",
-  "subjects": "the museum building with its dark wooden facade and entrance, the young trees with their wooden support stakes, the lawn with the low dark sculptures, the paved paths with the yellow tactile strips and the orange bicycle lane, the benches, the high-rise buildings in the distance, ",
-  "subjects_short": "the museum and the lawn",
-  "ground": "the paved paths and the lawn",
+  "subjects": "the giant thumb sculpture standing far away at the end of the plaza, the red-brick plaza paving, the curved black lamp posts, the rows of trees along the plaza, the red lattice sculpture, the low buildings and the apartments in the distance, ",
+  "subjects_short": "the thumb sculpture and the plaza",
+  "ground": "the red-brick plaza",
   "trees": [
    {
     "species": "활엽수",
-    "description": "every deciduous tree in the panorama, including the young staked trees"
-   },
-   {
-    "species": "잔디",
-    "description": "the whole lawn and the grass strips"
+    "description": "every deciduous tree around the plaza, in every direction of the panorama"
    }
   ],
   "lamps": {
-   "desc": "the path lights",
+   "desc": "the curved black lamp posts",
    "glow": "dim"
-  },
-  "scene": "4_1"
+  }
  },
  "moat": {
   "name": "몽촌해자",
@@ -201,5 +197,165 @@
    "glow": "dim"
   },
   "scene": "14_1"
+ },
+ "soma": {
+  "name": "소마미술관",
+  "spot": "soma",
+  "heading": 120,
+  "how": "추정(타워 가려짐, 1_1의 빌딩 무리로 맞춤)",
+  "base_datetime": "2025-10-08 14:00",
+  "subjects": "the museum building with its dark wooden facade and entrance, the young trees with their wooden support stakes, the lawn with the low dark sculptures, the paved paths with the yellow tactile strips and the orange bicycle lane, the benches, the high-rise buildings in the distance, ",
+  "subjects_short": "the museum and the lawn",
+  "ground": "the paved paths and the lawn",
+  "trees": [
+   {
+    "species": "활엽수",
+    "description": "every deciduous tree in the panorama, including the young staked trees"
+   },
+   {
+    "species": "잔디",
+    "description": "the whole lawn and the grass strips"
+   }
+  ],
+  "lamps": {
+   "desc": "the path lights",
+   "glow": "dim"
+  },
+  "scene": "4_1",
+  "lat": 37.5163,
+  "lon": 127.1167
+ },
+ "peace": {
+  "name": "평화의 광장",
+  "scene": "2_1",
+  "lat": 37.5189,
+  "lon": 127.1181,
+  "heading": 255,
+  "how": "세계평화의 문 방위로 계산(1경 사진 나침반 257°와 일치)",
+  "subjects": "the World Peace Gate far away with its painted wing-shaped roof and the Olympic rings, the wide stone plaza with its dark wave pattern, the low dark buildings and the flag poles along the sides of the plaza, the high-rise buildings and the apartments in the distance, ",
+  "subjects_short": "the World Peace Gate and the plaza",
+  "ground": "the stone plaza",
+  "trees": [
+   {
+    "species": "활엽수",
+    "description": "every tree beyond the edges of the plaza, in every direction of the panorama"
+   }
+  ],
+  "lamps": {
+   "desc": "the plaza lamp posts",
+   "glow": "dim"
+  },
+  "spot": "peace",
+  "base_datetime": "2025-10-08 14:00"
+ },
+ "symbol": {
+  "name": "상징가로",
+  "scene": "10_1",
+  "lat": 37.517,
+  "lon": 127.125,
+  "heading": 240,
+  "how": "추정(타워 안 보임) — 방향 영향 적은 조건만",
+  "subjects": "the round glass pavilion building, the round fountain with its tall metal globe frame, the white stone columns, the benches, the flower beds, the street lamps, the tall trees, ",
+  "subjects_short": "the fountain and the columns",
+  "ground": "the brick-paved boulevard",
+  "trees": [
+   {
+    "species": "활엽수",
+    "description": "every tree along the boulevard, in every direction of the panorama"
+   }
+  ],
+  "lamps": {
+   "desc": "the street lamps",
+   "glow": "dim"
+  },
+  "spot": "symbol",
+  "base_datetime": "2025-10-08 14:00"
+ },
+ "hanul": {
+  "name": "한얼광장",
+  "scene": "11_1",
+  "lat": 37.5185,
+  "lon": 127.1268,
+  "heading": 72,
+  "how": "롯데월드타워 방위로 계산",
+  "subjects": "the KSPO DOME with its white lattice shell, the large red crescent sculpture, the tall light pole, the handball stadium in the distance, the trees, the tall tower far away, ",
+  "subjects_short": "the KSPO DOME and the red sculpture",
+  "ground": "the patterned stone plaza",
+  "trees": [
+   {
+    "species": "활엽수",
+    "description": "every tree around the plaza, in every direction of the panorama"
+   }
+  ],
+  "lamps": {
+   "desc": "the tall plaza light pole",
+   "glow": "dim"
+  },
+  "spot": "hanul",
+  "base_datetime": "2025-10-08 14:00"
+ },
+ "madang": {
+  "name": "88마당",
+  "scene": "12_1",
+  "lat": 37.51878,
+  "lon": 127.12476,
+  "heading": 301,
+  "how": "롯데월드타워 방위로 계산",
+  "subjects": "the huge open lawn with the round patch in the middle, the rows of trees around it, the tall tower far away, the stadium roof and the light towers in the distance, ",
+  "subjects_short": "the open lawn",
+  "ground": "the open lawn",
+  "trees": [
+   {
+    "species": "활엽수",
+    "description": "every tree around the lawn, in every direction of the panorama"
+   },
+   {
+    "species": "잔디",
+    "description": "the whole open lawn"
+   }
+  ],
+  "lamps": "none",
+  "spot": "madang",
+  "base_datetime": "2025-10-08 14:00"
+ },
+ "velodrome": {
+  "name": "벨로드롬",
+  "scene": "17_1",
+  "lat": 37.5157,
+  "lon": 127.1213,
+  "heading": 0,
+  "how": "추정(타워 안 보임) — 방향 영향 적은 조건만",
+  "subjects": "the artificial-turf field with its painted lines, the curved-roof grandstand, the low stands all around, the floodlight towers, the scoreboard, the trees behind the stands, ",
+  "subjects_short": "the field and the grandstand",
+  "ground": "the artificial-turf field (it stays green in every season)",
+  "trees": [
+   {
+    "species": "활엽수",
+    "description": "the trees visible behind the stands"
+   }
+  ],
+  "lamps": "none",
+  "spot": "velodrome",
+  "base_datetime": "2025-10-08 14:00"
+ },
+ "tennis": {
+  "name": "올림픽테니스경기장",
+  "scene": "18_3",
+  "lat": 37.5148,
+  "lon": 127.1277,
+  "heading": 0,
+  "how": "추정(타워 안 보임) — 방향 영향 적은 조건만",
+  "subjects": "the center court with its blue hard court, the green seats of the surrounding stands, the red seats in the foreground, the stairs and railings, the floodlights on the roof edge, the apartments beyond the stadium, ",
+  "subjects_short": "the center court and the stands",
+  "ground": "the court and the concrete stands",
+  "trees": [
+   {
+    "species": "활엽수",
+    "description": "the few treetops visible beyond the stands"
+   }
+  ],
+  "lamps": "none",
+  "spot": "tennis",
+  "base_datetime": "2025-10-08 14:00"
  }
 }

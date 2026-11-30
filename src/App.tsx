@@ -5,6 +5,7 @@ import { AppShell } from './components/AppShell';
 import { HomeScreen } from './components/HomeScreen';
 import { MapScreen } from './components/MapScreen';
 import { SpotsScreen } from './components/SpotsScreen';
+import { LIST_LABEL } from './components/ViewSwitch';
 import { PickScreen } from './components/PickScreen';
 import { ResultScreen } from './components/ResultScreen';
 import { browseHash, pickHash, resultHash } from './route';
@@ -87,14 +88,17 @@ export function App() {
     window.location.hash = browseHash('image', 'list');
   };
 
+  // 이미지 만들기·홈은 9경만, VR 만들기는 9경 + 실외투어 장소
+  const nine = spots.filter((s) => s.no > 0);
+
   if (route.view === 'home' || route.view === 'browse') {
     const pending =
       date && hour !== null ? `${Number(date.slice(5, 7))}월 ${Number(date.slice(8, 10))}일 ${hour}시` : null;
     return (
       <AppShell active={route.view === 'home' ? 'home' : route.mode} masthead>
-        {route.view === 'home' && <HomeScreen spots={spots} onPickTime={pickTime} />}
-        {route.view === 'browse' && !route.list && <MapScreen spots={spots} mode={route.mode} />}
-        {route.view === 'browse' && route.list && <SpotsScreen spots={spots} mode={route.mode} pending={pending} />}
+        {route.view === 'home' && <HomeScreen spots={nine} onPickTime={pickTime} />}
+        {route.view === 'browse' && !route.list && <MapScreen spots={route.mode === 'vr' ? spots : nine} mode={route.mode} />}
+        {route.view === 'browse' && route.list && <SpotsScreen spots={route.mode === 'vr' ? spots : nine} mode={route.mode} pending={pending} />}
       </AppShell>
     );
   }
@@ -120,7 +124,7 @@ export function App() {
 
   const back = fromHome
     ? { href: '#/', label: '오늘' }
-    : { href: browseHash(mode, lastBrowse[mode] ? 'list' : 'map'), label: lastBrowse[mode] ? '9경 목록' : '지도' };
+    : { href: browseHash(mode, lastBrowse[mode] ? 'list' : 'map'), label: lastBrowse[mode] ? LIST_LABEL[mode] : '지도' };
 
   return (
     <AppShell active={mode} masthead={false}>

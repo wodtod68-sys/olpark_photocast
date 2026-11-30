@@ -1,0 +1,42 @@
+# 2경 엄지손가락 — 2026-11-29 답사 값 (좌표·방위는 아이폰 나침반 화면 실측, 촬영 시각은 EXIF)
+name: "엄지손가락"
+lat: 37.517222        # 37°31'02"N
+lon: 127.129444       # 127°7'46"E
+timezone: Asia/Seoul
+
+camera_bearing_deg: 311   # 진북 기준 (나침반 실측)
+hfov_deg: 50              # 아이폰 1x 세로 사진 기준
+vfov_deg: 65
+pitch_deg: 0
+
+base_image: base_photos/thumb.jpg     # 아이폰 원본의 전송용 사본 (원본: ~/Downloads/올림픽공원/2경)
+base_datetime: null       # EXIF DateTimeOriginal에서 읽음. 날씨는 촬영 시각의 실제 값(Open-Meteo)
+
+base_assumed:            # 사진은 흐린데(11/29 사진: 하늘 전체가 회색 구름) Open-Meteo 기록은 맑음(운량 5~7%) → 사진에 보이는 하늘로 가정
+  weather: {cloud_cover: 95, cloud_cover_low: 10, cloud_cover_mid: 70, cloud_cover_high: 90, relative_humidity_2m: 55, temperature_2m: 5.6}
+  air: {pm25: 15}
+
+sky_mask: null            # 없으면 verify가 기준 사진에서 하늘을 추정
+ignore_mask: null
+
+landmarks: []
+trees:                    # 2026-11-29 사진 기준
+  - {species: 활엽수, description: "the rows of deciduous trees along the walkways, late autumn with brown leaves (11/29)"}
+
+obstacle_elev_deg: 8      # ★ 추정 (해 지는 쪽 장애물 높이각, 답사 때 재면 교체)
+typical_pm25: 20
+airkorea_region: 서울
+airkorea_station: 송파구
+
+# 조명: 사진에 있는 조명 묘사 / none(조명 없음) / 줄 없음(모름 → 조명 문장 안 씀). 켜지는 시각은 rules.yaml lamps
+lamps:
+  desc: "the curved black lamp posts"
+  glow: dim
+
+scene_terms:
+  subjects: "the giant thumb sculpture on its round dirt mound with the rope fence, the small sign board, the curved black lamp posts with banners, the walkways, the people far away, the distant apartment buildings, "
+  subjects_short: "the thumb sculpture"
+  ground: "the asphalt plaza and the walkways"
+  scene_kind: "phone photo"
+
+notes: "2경 엄지손가락. 기준 사진: 아이폰 원본(~/Downloads/올림픽공원/2경), 전송용 사본 server/base_photos/thumb.jpg."

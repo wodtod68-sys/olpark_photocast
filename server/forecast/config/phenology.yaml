@@ -141,3 +141,25 @@ species:
       - {start: "10-30", name: peak,        ko: 단풍 절정,  desc: "full autumn foliage in yellow, orange and russet"}
       - {start: "11-15", name: late_fall,   ko: 단풍 후반·낙엽, desc: "late autumn foliage with about half the leaves fallen and many fallen leaves on the ground"}
       - {start: "12-01", name: bare,        ko: 앙상함,     desc: "bare grey-brown branches"}
+  # 수양버들(3경 몽촌해자 물가): 잎이 일찍 나고 늦게 진다. 2026-11-29 사진: 아직 노란빛 초록
+  willow:
+    name_en: weeping willow
+    name_ko: 버드나무
+    aliases: [버드나무, 수양버들, willow]
+    stages:
+      - {start: "01-01", name: bare,        ko: 앙상함,     desc: "bare drooping yellow-brown twigs"}
+      - {start: "03-15", name: leaf_out,    ko: 새잎,       desc: "drooping branches with fresh pale yellow-green young leaves"}
+      - {start: "04-20", name: green,       ko: 초록,       desc: "full drooping green foliage"}
+      - {start: "11-01", name: yellowing,   ko: 노랗게 물듦, desc: "drooping foliage turning yellow-green, still mostly on the branches"}
+      - {start: "12-05", name: bare,        ko: 앙상함,     desc: "bare drooping yellow-brown twigs"}
+  # 갈대·억새(물가·토성 비탈). 2026-11-29 사진: 마른 짚색
+  reeds:
+    name_en: reeds and silver grass
+    name_ko: 갈대·억새
+    aliases: [갈대, 억새, reeds, silver grass]
+    stages:
+      - {start: "01-01", name: dry,         ko: 마른 짚색,  desc: "dry pale straw-colored stalks with faded, thinning plumes"}
+      - {start: "04-20", name: shoots,      ko: 새순,       desc: "young green shoots among the old dry stalks"}
+      - {start: "05-25", name: green,       ko: 초록,       desc: "tall dense green leaves, no plumes yet"}
+      - {start: "09-15", name: plumes,      ko: 이삭 핌,    desc: "green-and-gold stalks with fresh silvery and purple-brown plumes"}
+      - {start: "10-25", name: dry,         ko: 마른 짚색,  desc: "straw-colored stalks with fluffy pale plumes"}

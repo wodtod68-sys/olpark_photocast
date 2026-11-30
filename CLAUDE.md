@@ -35,7 +35,7 @@ src/                      프론트 (Vite + React 19 + TS, CSS Modules, 라우�
                           PickScreen·WhenPicker(날짜·시간), ResultScreen·ForecastImage(결과 이미지+요약 줄), CrowdReading(혼잡도), TopBar,
                           VrScreen(lazy, Pannellum 2.5.6 360° 보기, 예상/원본 전환, 나침반), ViewSwitch(지도/9경 목록 전환 + 모드별 문구)
   data/api.ts             화면이 부르는 함수: getSpots(), getForecast()(서버 이미지 + mock 혼잡도, 실패 시 자리표시), getToday()(/api/today), getVr()(/api/vr, 실패 시 원본 360°)
-  data/spots.ts           9경 9곳(이름·설명·위경도·사진·ready). ready=false인 5곳은 기준 사진 없음(현장 촬영 예정)
+  data/spots.ts           9경 9곳(이름·설명·위경도·사진·ready, 모두 ready) + VR_PLACES(실외투어 7곳, VR만) · ALL_PLACES · spotTag()
   data/mock.ts            혼잡도 계산과 자리표시 이미지 — 혼잡도는 아직 가짜
   data/types.ts           Spot, Forecast(conditions·summary·status·note 포함)
   lab/                    프롬프트 실험실 화면 (실험·기록·그리드/검증 세트·실제 사진 탭). 서비스 화면과 번들 분리
@@ -43,7 +43,7 @@ src/                      프론트 (Vite + React 19 + TS, CSS Modules, 라우�
 server/
   app.py                  공개 API: GET /api/forecast, /api/vr, /api/vr/base/<id>.jpg, /api/today, /api/health, /api/images/<key>/<file>. dist/ 서빙. 캐시·하루 한도·잠금
   pano.py                 360° VR: 장면 표 → 모델 v1 프롬프트를 360°용으로 손질(출발 상태 = 360° 촬영 시점, 나침반 해 방향) → nb2.1 2K → 이음새 맞춤
-  pano_data/              360° 원본 9장(<장면>.jpg 4096×2048, 한국체육산업개발 사이버 투어, 사용 허락) + scenes.json(스팟별 장면·방위·지킬 대상·수목)
+  pano_data/              360° 원본 16장(<장면>.jpg 4096×2048, 한국체육산업개발 사이버 투어, 사용 허락) + scenes.json(스팟별 장면·방위·지킬 대상·수목)
   photo_score.py          홈 '오늘 사진 날씨': 06~21시 시간별 날씨 + 사진 점수(빛 단계·하늘·연무·강수 가감점, 경험 규칙). 생성 없음, 30분 캐시
   lab/                    실험실 API(/api/lab/*): core.py(로직), routes.py, db.py(SQLite server/lab.db)
   forecast/               예상 이미지 모델 (아래). ★ 원본은 다른 폴더 — "모델 코드 수정 규칙" 참고
@@ -56,10 +56,12 @@ lab_templates/            실험실 템플릿 내보내기 파일 (가져오기�
 scripts/                  start_lab.sh(빌드+서버+터널), install_cloudflared.sh, import_basephotos.py
 ```
 스팟 id (9경 번호순): `gate`(1 세계평화의 문) · `thumb`(2 엄지손가락) · `moat`(3 몽촌해자 음악분수) · `gyeong4`(4) · `toseong`(5 몽촌토성 산책로) ·
-`naholo`(6 나홀로나무) · `lake`(7 88호수) · `wild`(8 들꽃마루) · `rose`(9 장미광장). 예상 이미지가 되는 곳은 4·6·8·9.
+`naholo`(6 나홀로나무) · `lake`(7 88호수) · `wild`(8 들꽃마루) · `rose`(9 장미광장). 9경 모두 예상 이미지가 된다.
+VR만 되는 실외투어 장소(`VR_PLACES`, no=0): `peace` 평화의 광장 · `soma` 소마미술관 · `symbol` 상징가로 · `hanul` 한얼광장 · `madang` 88마당 · `velodrome` 벨로드롬 · `tennis` 올림픽테니스경기장.
 - 새 스팟 열기: `server/base_photos/<id>.jpg`(기준 사진) + `server/forecast/spots/<id>.yaml` + `public/images/<id>.jpg` → `src/data/spots.ts`에서 `ready: true`, `photo` 채우기.
 - 공식 4경은 '대화(조각)'인데 지금 4경 기준 사진의 조형물이 그것인지 확인 필요(그래서 이름이 임시 '4경 조형물').
-- 사진 없는 5곳 좌표는 안내 지도 핀을 실제 좌표에 맞춘 추정(오차 ~50m). 현장 방문 때 고친다.
+- 1·2·3·5경·7경 기준 사진은 2026-11-29 아이폰(원본 ~/Downloads/올림픽공원/N경): 좌표·방위는 같이 찍은 나침반 화면, 시각은 EXIF.
+  2경·7경은 사진이 흐린데 Open-Meteo 기록은 맑음이라 yaml에 `base_assumed`(흐림)를 넣었다. 버드나무·갈대·억새는 phenology.yaml에 추가.
 
 ## 공개 API (프론트가 쓰는 것)
 `GET /api/today` → 오늘(21시 이후면 내일) `{score, grade, best{hour,reasons}, sun{sunrise,sunset,golden_start,blue_end}, hours[]}` (무료, 첫 호출 ~5초)
@@ -92,10 +94,11 @@ scripts/                  start_lab.sh(빌드+서버+터널), install_cloudflare
   YAML에서 키 이름 `on`/`off`/`yes`/`no`는 true/false로 읽히니 쓰지 않는다.
 
 `GET /api/vr?spot=<id>&datetime=YYYY-MM-DDTHH:00` → `{ image_url, base_url, heading, summary_ko, basis, conditions, ... }`
-- 9경 모두 가능. 첫 생성 30초~1분, 장당 약 $0.05(2K). 캐시·잠금 같고, 하루 한도는 /api/forecast와 **함께** 센다.
+- 9경 + 실외투어 7곳 모두 가능. 첫 생성 30초~1분, 장당 약 $0.05(2K). 캐시·잠금 같고, 하루 한도는 /api/forecast와 **함께** 센다.
 - 캐시 키에 장면 표·원본 해시가 들어가 `scenes.json`을 고치면 새로 만든다.
-- 사진이 없는 5곳(gate·thumb·moat·toseong·lake)은 나홀로나무 설정에 좌표·조명만 바꿔 쓴다. thumb은 엄지손가락 장면이 없어 바로 옆 소마미술관 앞(4_1).
-- 가운데 방위: 롯데월드타워·체조경기장으로 계산(1_1·5_1·6_3·7_2·14_1·15_1), 추정(4_1·8_4·9_1).
+- 9경은 각 yaml(좌표 등)을 쓰되 `base_assumed`는 빼고(360° 촬영일 기준) 장면 표 값으로 덮는다. 실외투어 장소는 나홀로나무 설정에 scenes.json의 lat·lon.
+  thumb은 만남의 광장(13_1, 엄지손가락이 가운데 멀리 보임), 소마미술관 4_1은 별도 장소 `soma`.
+- 가운데 방위: 롯데월드타워·체조경기장·평화의 문으로 계산(1_1·2_1·5_1·6_3·7_2·11_1·12_1·14_1·15_1), 추정(4_1·8_4·9_1·13_1·10_1·17_1·18_3 — 10_1·17_1·18_3은 단서 없음).
 
 ## 서비스 UI 작업할 때 알아 둘 것
 - 날짜 선택 `WhenPicker.tsx`: 오늘~13일 뒤는 칸(예보), 그 밖은 "다른 날짜" 달력(1년 전~1년 뒤: 지난 날 = 실제 기록, 2주 넘는 미래 = 작년 같은 날 날씨). 시각 제한 없음. 서버 `MAX_DAYS_BACK`·`MAX_DAYS_AHEAD` = 366.

@@ -1,13 +1,13 @@
 """360° VR 예상 파노라마 (번외 실험 vr_test/pano.py를 서비스로 옮긴 것).
 
 원본: 한국체육산업개발 올림픽공원 사이버 투어 파노라마(2026-11 사용 허락), server/pano_data/<scene>.jpg (4096×2048).
-장면 표: server/pano_data/scenes.json — 9경 스팟 id마다 장면 번호, 가운데 방위, 지킬 대상, 수목 설명.
+장면 표: server/pano_data/scenes.json — 9경 + 실외투어 장소 id마다 장면 번호, 가운데 방위, 지킬 대상, 수목 설명.
 
 사진 모델(v1)의 상태표·프롬프트를 그대로 쓰되
   - 출발 상태 = 360° 촬영 시점(2025-10-08 14:00 가정). 기준 사진(11/22)이 아니라 이 시점에서 얼마나 바뀌는지로 문장을 만든다.
   - 해 방향 문장을 나침반 방위로 바꾸고(360°라 '화면 밖'이 없다), 360° 투영 유지 지시문을 앞에 붙인다.
   - 2K로 생성(16:9로 늘려 보냈다가 2:1로 되돌림) → 좌우 끝 이음새를 맞춘다.
-기준 사진이 없는 5곳(gate·thumb·moat·toseong·lake)은 나홀로나무 설정을 바탕으로 좌표·조명만 바꿔 쓴다.
+9경은 각 스팟 설정(yaml)의 좌표를 쓰고, 9경이 아닌 실외투어 장소(scenes.json에 lat·lon)는 나홀로나무 설정을 바탕으로 좌표만 바꿔 쓴다.
 """
 from __future__ import annotations
 import copy
@@ -27,12 +27,6 @@ W, H = 4096, 2048
 SEND = (2048, 1152)      # 모델 비율 목록에 2:1이 없어 16:9로 보낸다
 SIZE = "2K"              # 1K는 VR에서 흐림, 4K는 더 선명하지 않고 건물 환각(번외 실험 결과)
 USD = 0.050              # nb2.1 2K 장당
-
-# 기준 사진이 없는 스팟의 좌표(9경 핀, 오차 약 50m). 날씨·해 위치 계산용
-FALLBACK_LATLON = {
-    "gate": (37.5176, 127.1152), "thumb": (37.5163, 127.1167), "moat": (37.5169, 127.1186),
-    "toseong": (37.5183, 127.1196), "lake": (37.5211, 127.1246),
-}
 
 PANO_RULES = (
     "IMPORTANT — this image is a full 360-degree equirectangular panorama (2:1). "
@@ -72,10 +66,12 @@ def pano_spot(spot_id: str) -> dict:
     if spot_id in core.SPOT_IDS:
         sp = copy.deepcopy(core.spot(spot_id))
     else:
+        # 9경이 아닌 실외투어 장소: 기준 사진·설정이 없어 나홀로나무 설정을 바탕으로 좌표·이름만 바꾼다
         sp = copy.deepcopy(core.spot("naholo"))
         sp["id"], sp["name"] = spot_id, sc["name"]
-        sp["lat"], sp["lon"] = FALLBACK_LATLON[spot_id]
+        sp["lat"], sp["lon"] = sc["lat"], sc["lon"]
         sp["obstacle_elev_deg"] = 5
+    sp.pop("base_assumed", None)  # 사진(yaml)용 기준 날씨 가정은 360° 촬영일과 무관
     sp["base_dt"] = parse_local(sc["base_datetime"], sp["tz"])
     sp["camera_bearing_deg"] = sc["heading"]
     for k in ("subjects", "subjects_short", "ground"):

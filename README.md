@@ -83,14 +83,19 @@ npm run dev                    # http://localhost:5173
 
 ```bash
 gcloud run deploy olpark-9gyeong --source . --region asia-northeast3 --allow-unauthenticated \
-  --memory 2Gi --cpu 1 --timeout 300 --max-instances 1 \
-  --set-env-vars "DAILY_LIMIT=10,PHOTO_REVIEW=1,LAB_USERS=admin,LAB_DAILY_LIMIT=10" \
+  --memory 2Gi --cpu 1 --timeout 300 --max-instances 1 --no-cpu-throttling --execution-environment gen2 \
+  --add-volume "name=data,type=cloud-storage,bucket=olpark-9gyeong-data-842764112564" \
+  --add-volume-mount "volume=data,mount-path=/mnt/data" \
+  --set-env-vars "DAILY_LIMIT=10,PHOTO_REVIEW=1,LAB_USERS=admin,LAB_DAILY_LIMIT=10,DATA_DIR=/mnt/data,LAB_DB=/tmp/lab.db,LAB_DB_BACKUP=/mnt/data/lab.db" \
   --set-secrets "GEMINI_API_KEY=gemini-api-key:latest,LAB_PASSCODE=lab-passcode:latest"
 ```
 
 - 올리는 파일은 `.gcloudignore`가 정한다(키·생성물·`crowd/` 제외).
 - 인스턴스는 1개: 하루 생성 한도·잠금을 프로세스 메모리와 로컬 파일로 센다.
-- 디스크가 없어 다시 시작하면 생성 캐시·올라온 사진·실험실 기록이 지워진다. 빈 DB는 깃의 프롬프트 설정을 공용 템플릿으로 등록한다.
+- 저장: 버킷 `olpark-9gyeong-data-842764112564`(서울, 비공개)를 `/mnt/data`에 연결해 `server/cache`(생성 이미지·하루 사용량), `server/user_photos`, `server/lab_data`를 둔다(`scripts/render_start.sh`).
+- `lab.db`(실험실 기록·올라온 사진 목록)는 SQLite라 버킷 위에서 바로 쓰지 않고 컨테이너 안(`/tmp/lab.db`)에서 쓴다. 켜질 때 버킷의 사본에서 복원하고, 30초마다 바뀌었으면 버킷에 백업한다(`scripts/lab_db_backup.py`). 꺼지기 직전 30초 안의 변경은 잃을 수 있다.
+- `--no-cpu-throttling`: 요청이 없을 때도 백업이 돌게 한다. 아무도 안 쓰면 인스턴스는 그대로 0개로 내려간다.
+- 버킷이 비어 있으면(처음) 빈 DB로 시작해 깃의 프롬프트 설정을 공용 템플릿으로 등록한다.
 - `*.sh`는 `.gitattributes`로 LF 고정(윈도우에서 받으면 CRLF가 되어 컨테이너에서 `render_start.sh`가 안 돈다).
 
 ## 스팟 설정

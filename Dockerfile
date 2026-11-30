@@ -17,6 +17,6 @@ RUN apt-get update && apt-get install -y --no-install-recommends libglib2.0-0 &&
 COPY server/requirements.txt server/requirements.txt
 RUN pip install -r server/requirements.txt
 COPY server server
-COPY scripts/render_start.sh scripts/render_start.sh
+COPY scripts/render_start.sh scripts/lab_db_backup.py scripts/
 COPY --from=web /app/dist dist
 CMD ["bash", "scripts/render_start.sh"]

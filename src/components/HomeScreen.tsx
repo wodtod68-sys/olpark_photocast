@@ -1,7 +1,8 @@
 import { useEffect, useState } from 'react';
 import { getToday } from '../data/api';
 import type { Spot, TodayHour, TodayWeather } from '../data/types';
-import { SpotThumb } from './SpotThumb';
+import { ALL_PLACES, vrPreview } from '../data/spots';
+import { PEOPLE } from '../data/people';
 import styles from './HomeScreen.module.css';
 
 const WEEKDAYS = ['일', '월', '화', '수', '목', '금', '토'];
@@ -147,8 +148,47 @@ const BASE = import.meta.env.BASE_URL;
 
 // 버전 3 (DESIGN.md apple): 화면 하나 = 판 하나. 흰 판(첫 화면) → 검은 판(360° VR) → 연회색 판(9경) → 흰 판(오늘 날씨).
 // 판마다 가운데 큰 제목 + 한 줄 설명 + 파란 알약 버튼 두 개 + 큰 사진
+type Chip = 'all' | 'nine' | 'extra' | 'people';
+const CHIPS: { id: Chip; label: string; lead: string }[] = [
+  { id: 'all', label: '전체', lead: '9경과 실외투어 장소 16곳. 한 곳을 골라 그날의 모습을 만들어 보세요.' },
+  { id: 'nine', label: '9경 · 예상 사진', lead: '사진작가들이 꼽은 아홉 장면. 그날 그 시간의 예상 사진을 만들어요.' },
+  { id: 'extra', label: '실외투어 · 360° VR', lead: '9경 밖의 실외 장소 7곳. 360°로 사방을 둘러봐요.' },
+  { id: 'people', label: '사람들이 찍은 사진', lead: '사람들이 공원에서 찍어 자유 이용으로 공개한 사진이에요.' },
+];
+
+// 사람들이 찍은 사진: 위키미디어 공용에 자유 이용 허락(CC 등)으로 공개된 사진만. 사진마다 작가·라이선스·원본 링크
+function PeopleWall() {
+  return (
+    <div className={styles.people}>
+      <ul className={styles.wall}>
+        {PEOPLE.map((p) => (
+          <li key={p.file} className={styles.wallItem}>
+            <a href={p.page} target="_blank" rel="noreferrer" className={styles.wallLink}>
+              <img src={`${BASE}${p.src}`} alt={p.alt} loading="lazy" width={p.w} height={p.h} className={styles.wallImg} />
+            </a>
+            <span className={styles.wallCredit}>
+              {p.author} · {p.license}
+              {p.date && ` · ${p.date.slice(0, 4)}`}
+            </span>
+          </li>
+        ))}
+      </ul>
+      <a
+        className={styles.btnGhost}
+        href="https://www.instagram.com/explore/tags/%EC%98%AC%EB%A6%BC%ED%94%BD%EA%B3%B5%EC%9B%90/"
+        target="_blank"
+        rel="noreferrer"
+      >
+        인스타그램에서 #올림픽공원 실시간 사진 보기
+      </a>
+    </div>
+  );
+}
+
 export function HomeScreen({ spots, onPickTime }: Props) {
   const hero = spots.find((s) => s.id === 'naholo');
+  const [chip, setChip] = useState<Chip>('all');
+  const places = ALL_PLACES.filter((s) => chip === 'all' || (chip === 'nine' ? s.no > 0 : s.no === 0));
   return (
     <main className={styles.page}>
       <section className={styles.tile} aria-labelledby="hero-title">
@@ -192,22 +232,50 @@ export function HomeScreen({ spots, onPickTime }: Props) {
 
       <section className={`${styles.tile} ${styles.parchment}`} aria-labelledby="spots-title">
         <h2 id="spots-title" className={styles.h2}>
-          올림픽공원 9경
+          올림픽공원 둘러보기
         </h2>
-        <p className={styles.tagline}>사진작가들이 꼽은 아홉 장면. 한 곳을 골라 그날의 모습을 만들어 보세요.</p>
-        <ul className={styles.cards}>
-          {spots.map((s) => (
-            <li key={s.id}>
-              <a href={`#/spot/${s.id}`} className={styles.card}>
-                <span className={styles.cardImgBox}>
-                  <SpotThumb spot={s} className={styles.cardImg} />
-                </span>
-                <span className={styles.cardNo}>{s.no}경</span>
-                <span className={styles.cardName}>{s.name}</span>
-              </a>
-            </li>
+        <p className={styles.tagline}>{CHIPS.find((c) => c.id === chip)!.lead}</p>
+        <div className={styles.chips} role="tablist" aria-label="보기 고르기">
+          {CHIPS.map((c) => (
+            <button
+              key={c.id}
+              type="button"
+              role="tab"
+              aria-selected={chip === c.id}
+              className={styles.chip}
+              onClick={() => setChip(c.id)}
+            >
+              {c.label}
+            </button>
           ))}
-        </ul>
+        </div>
+
+        {chip === 'people' ? (
+          <PeopleWall />
+        ) : (
+          <ul className={styles.cards}>
+            {places.map((s) => {
+              const pv = vrPreview(s);
+              return (
+                <li key={s.id}>
+                  <a href={s.no > 0 ? `#/spot/${s.id}` : `#/vr/${s.id}`} className={styles.card}>
+                    <span className={styles.cardImgBox}>
+                      <img
+                        className={styles.cardImg}
+                        src={`${BASE}${pv.src}`}
+                        alt=""
+                        loading="lazy"
+                        style={{ objectPosition: pv.position, objectFit: 'cover' }}
+                      />
+                    </span>
+                    <span className={styles.cardNo}>{s.no > 0 ? `${s.no}경 · 예상 사진` : '실외투어 · 360° VR'}</span>
+                    <span className={styles.cardName}>{s.name}</span>
+                  </a>
+                </li>
+              );
+            })}
+          </ul>
+        )}
       </section>
 
       <div className={styles.todayWrap}>

@@ -1,16 +1,22 @@
 :root {
-  /* 버전 3: DESIGN.md(awesome-design-md / apple) + apple.com/kr 실측.
-     흰·연회색(#f5f5f7)·거의 검정(#272729) 판이 번갈아 화면을 한 장씩 채우고, 색은 파랑 하나(버튼·링크) */
+  /* 버전 3 + 올림픽공원 색: 디자인은 apple(DESIGN.md) 그대로, 색만 올림픽공원 로고·누리집에서 뽑은 값.
+     로고 고리 실측 #3C664E(짙은 초록, 가장 넓음) #66A842 #54A24E(초록) #BAC042(연두) #6CBAD8(하늘),
+     누리집(ksponco.or.kr/olympicpark) 실측 #283F5E(남색, 지금 메뉴) #0F7B7B(청록 강조) */
   --paper: #ffffff;
-  --paper-deep: #f5f5f7; /* parchment */
-  --tile-dark: #272729;
-  --ink: #1d1d1f;
-  --ink-2: #6e6e73;
-  --ink-3: #86868b;
-  --rule: #e0e0e0;
-  --accent: #0066cc; /* 글자 링크 */
-  --accent-fill: #0071e3; /* 채운 버튼 (실측) */
-  --accent-on-dark: #2997ff;
+  --paper-deep: #f2f5ef; /* 연회색 판 → 아주 옅은 잎색 */
+  --tile-dark: #1f3a2c; /* 검은 판 → 짙은 숲색 (#3C664E보다 어둡게) */
+  --ink: #181818; /* 로고 글자색 */
+  --ink-2: #5c6660;
+  --ink-3: #87918b;
+  --rule: #dfe5dc;
+  --accent: #3c664e; /* 글자 링크 = 로고 짙은 초록 (흰 바탕 대비 6.6:1) */
+  --accent-fill: #3c664e; /* 채운 버튼 */
+  --accent-hover: #2f5240;
+  --accent-on-dark: #6cbad8; /* 숲색 판 위 링크 = 로고 하늘색 */
+  --leaf: #66a842;
+  --lime: #bac042; /* 추천 시간 표시 */
+  --sky: #6cbad8;
+  --navy: #283f5e;
   --photo-shadow: rgba(0, 0, 0, 0.22) 3px 5px 30px 0; /* 시스템에 하나뿐인 그림자: 사진 아래만 */
   --r-sm: 8px;
   --r-md: 11px;
@@ -120,7 +126,7 @@ button:disabled {
 }
 
 ::selection {
-  background: #b3d7ff;
+  background: #d9e8b8;
   color: var(--ink);
 }
 

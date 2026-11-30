@@ -16,8 +16,8 @@
 }
 
 .dark {
-  background: #000;
-  color: #f5f5f7;
+  background: var(--tile-dark);
+  color: #f3f6f1;
 }
 
 .parchment {
@@ -87,7 +87,8 @@
 
 @media (hover: hover) and (pointer: fine) {
   .btn:hover {
-    background: #0077ed;
+    background: var(--accent-hover);
+    border-color: var(--accent-hover);
   }
 
   .btnGhost:hover {
@@ -186,6 +187,100 @@
 @media (hover: hover) and (pointer: fine) {
   .card:hover {
     transform: scale(1.015);
+  }
+}
+
+/* 보기 고르기 칩: 연한 알약, 고르면 짙은 초록으로 채움 */
+.chips {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 8px;
+  margin-top: 28px;
+}
+
+.chip {
+  min-height: 40px;
+  padding: 8px 18px;
+  border-radius: 980px;
+  background: var(--paper);
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--ink);
+  transition:
+    background-color 200ms ease,
+    color 200ms ease;
+}
+
+.chip[aria-selected='true'] {
+  background: var(--accent-fill);
+  color: #fff;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .chip:not([aria-selected='true']):hover {
+    background: #e3ebdd;
+  }
+}
+
+/* 사람들이 찍은 사진: 사진 원래 비율 그대로 엇갈려 쌓기 + 작가·라이선스 한 줄 */
+.people {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 32px;
+  width: min(1120px, 100%);
+  margin-top: 40px;
+}
+
+.wall {
+  width: 100%;
+  columns: 2 150px;
+  column-gap: 12px;
+  text-align: left;
+}
+
+@media (min-width: 744px) {
+  .wall {
+    columns: 3;
+    column-gap: 16px;
+  }
+}
+
+@media (min-width: 1128px) {
+  .wall {
+    columns: 4;
+  }
+}
+
+.wallItem {
+  break-inside: avoid;
+  margin-bottom: 18px;
+}
+
+.wallLink {
+  display: block;
+  overflow: hidden;
+  border-radius: var(--r-md);
+}
+
+.wallImg {
+  display: block;
+  width: 100%;
+  height: auto;
+  transition: transform 400ms var(--ease-out);
+}
+
+.wallCredit {
+  display: block;
+  margin-top: 6px;
+  font-size: 12px;
+  color: var(--ink-2);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .wallLink:hover .wallImg {
+    transform: scale(1.03);
   }
 }
 
@@ -324,11 +419,11 @@
   display: block;
   width: 100%;
   border-radius: 4px;
-  background: #d2d2d7;
+  background: #cfdccb;
 }
 
 .hour[data-best] .bar {
-  background: var(--accent-fill);
+  background: var(--lime);
 }
 
 .hour[data-best] .hScore,

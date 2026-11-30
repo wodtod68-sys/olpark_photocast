@@ -1,0 +1,21 @@
+# Cloud Run 배포(gcloud run deploy --source .) 때 올리지 않을 파일. 키·생성물·로컬 환경은 올리지 않는다.
+# 배포 명령은 README.md의 "Cloud Run 배포".
+.git
+.gcloudignore
+node_modules
+dist
+**/.env
+**/.env.*
+!.env.example
+*.local
+**/.venv
+**/__pycache__
+*.pyc
+server/cache
+server/outputs
+server/lab.db*
+server/lab_data
+server/.lab_secret
+server/user_photos
+crowd
+scripts/bin

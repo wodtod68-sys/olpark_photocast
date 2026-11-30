@@ -75,6 +75,24 @@ npm run dev                    # http://localhost:5173
 - `.env.local`이 없으면(VITE_API_BASE 미설정) 서버를 부르지 않고 예전처럼 자리표시 이미지만 쓴다.
 - 배포 시에는 `VITE_API_BASE=https://<서버 주소>`로 빌드한다(`npm run build`). 서버 CORS는 지금 localhost:5173만 허용하므로 배포 주소를 `server/app.py`에 추가해야 한다.
 
+### 3) Cloud Run 배포 (제출용)
+
+주소: https://olpark-9gyeong-842764112564.asia-northeast3.run.app (프로젝트 `project-822ede7f-83b8-4f69-91c`, 서울 리전)
+
+`Dockerfile`(화면 빌드 + 서버가 같은 주소에서 서빙)을 그대로 쓴다. 키는 Secret Manager의 `gemini-api-key`, `lab-passcode`.
+
+```bash
+gcloud run deploy olpark-9gyeong --source . --region asia-northeast3 --allow-unauthenticated \
+  --memory 2Gi --cpu 1 --timeout 300 --max-instances 1 \
+  --set-env-vars "DAILY_LIMIT=10,PHOTO_REVIEW=1,LAB_USERS=admin,LAB_DAILY_LIMIT=10" \
+  --set-secrets "GEMINI_API_KEY=gemini-api-key:latest,LAB_PASSCODE=lab-passcode:latest"
+```
+
+- 올리는 파일은 `.gcloudignore`가 정한다(키·생성물·`crowd/` 제외).
+- 인스턴스는 1개: 하루 생성 한도·잠금을 프로세스 메모리와 로컬 파일로 센다.
+- 디스크가 없어 다시 시작하면 생성 캐시·올라온 사진·실험실 기록이 지워진다. 빈 DB는 깃의 프롬프트 설정을 공용 템플릿으로 등록한다.
+- `*.sh`는 `.gitattributes`로 LF 고정(윈도우에서 받으면 CRLF가 되어 컨테이너에서 `render_start.sh`가 안 돈다).
+
 ## 스팟 설정
 
 `server/forecast/spots/{rose,wild,gyeong4,naholo}.yaml` — 좌표·카메라 방위는 2026-11-22 현장 실측, 화각은 아이폰 1x 세로(50°/65°).

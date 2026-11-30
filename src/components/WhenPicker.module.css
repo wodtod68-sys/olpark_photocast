@@ -14,14 +14,15 @@
   gap: 4px;
 }
 
+/* date-picker-day: 둥근 칸, 고른 칸만 먹색 */
 .cell {
   display: grid;
   justify-items: center;
   align-content: center;
   gap: 1px;
-  min-height: 56px;
+  min-height: 52px;
   padding: 6px 0;
-  border-radius: 12px;
+  border-radius: 9999px;
   transition:
     background-color 160ms ease,
     color 160ms ease,
@@ -86,8 +87,9 @@
   gap: 12px;
   margin-top: 12px;
   padding: 10px 14px;
-  border-radius: 12px;
-  background: var(--paper-deep);
+  border: 1px solid var(--rule);
+  border-radius: var(--r-sm);
+  background: var(--paper);
   font-size: 15px;
   transition:
     background-color 160ms ease,

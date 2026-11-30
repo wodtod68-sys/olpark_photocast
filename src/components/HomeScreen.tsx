@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { getToday } from '../data/api';
 import type { Spot, TodayHour, TodayWeather } from '../data/types';
 import { SpotThumb } from './SpotThumb';
+import { SearchPill } from './SearchPill';
 import styles from './HomeScreen.module.css';
 
 const WEEKDAYS = ['일', '월', '화', '수', '목', '금', '토'];
@@ -140,53 +141,25 @@ function TodayCard({ onPickTime }: { onPickTime: (date: string, hour: number) =>
 
 interface Props {
   spots: Spot[];
+  today: Date;
   onPickTime: (date: string, hour: number) => void;
 }
 
-// 모자이크 칸 크기: 첫 칸만 2×2로 크게. 사진이 모두 세로라 나머지는 세로 칸 (가로로 넓은 칸은 사진을 많이 자른다)
-const TILE = ['big', 'std', 'std', 'std', 'std', 'std', 'std', 'std', 'std'] as const;
 
-const BASE = import.meta.env.BASE_URL;
-
-export function HomeScreen({ spots, onPickTime }: Props) {
-  const hero = spots.find((s) => s.id === 'naholo');
+// 버전 2 (DESIGN.md airbnb): 작은 제목(28px) + 장소·날짜·시간 검색 알약이 첫 화면, 그 아래 사진 카드 격자(4칸).
+// 사진이 화면의 무게를 지고 글씨는 조용하게
+export function HomeScreen({ spots, today, onPickTime }: Props) {
   return (
     <main className={styles.page}>
-      <section className={styles.hero} aria-labelledby="hero-title">
-        {hero?.photo && (
-          <img
-            className={styles.heroImg}
-            src={`${BASE}${hero.photo.src}`}
-            alt="몽촌토성 잔디 언덕에 홀로 선 나홀로나무"
-            style={{ objectPosition: '50% 58%' }}
-          />
-        )}
-        <div className={styles.heroText}>
-          <h1 id="hero-title" className={styles.h1}>
-            그날 그 시간의
-            <br />
-            올림픽공원
-          </h1>
-          <div className={styles.heroSide}>
-            <p className={styles.lead}>
-              9경 중 한 곳과 날짜·시간을 고르면, 그때의 해 높이·구름·미세먼지·계절을 입힌 예상 사진을 만들어 드려요.
-            </p>
-            <div className={styles.ctas}>
-              <a href="#/image" className={styles.cta}>
-                예상 사진 만들기
-              </a>
-              <a href="#/vr" className={`${styles.cta} ${styles.ctaGhost}`}>
-                360° VR로 둘러보기
-              </a>
-            </div>
-          </div>
-        </div>
+      <section className={styles.top} aria-labelledby="hero-title">
+        <h1 id="hero-title" className={styles.h1}>
+          가고 싶은 날, 그 시간의 올림픽공원을 미리 봐요
+        </h1>
+        <SearchPill today={today} />
       </section>
 
-      <TodayCard onPickTime={onPickTime} />
-
-      <section className={styles.spots} aria-labelledby="spots-title">
-        <div className={styles.spotsHead}>
+      <section className={styles.band} aria-labelledby="spots-title">
+        <div className={styles.bandHead}>
           <h2 id="spots-title" className={styles.h2}>
             올림픽공원 9경
           </h2>
@@ -194,22 +167,23 @@ export function HomeScreen({ spots, onPickTime }: Props) {
             지도에서 보기
           </a>
         </div>
-        <ul className={styles.mosaic}>
-          {spots.map((s, i) => (
-            <li key={s.id} className={styles.tile} data-size={TILE[i % TILE.length]}>
-              <a href={`#/spot/${s.id}`} className={styles.tileLink}>
-                <span className={styles.tileFrame}>
-                  <SpotThumb spot={s} className={styles.tileImg} />
+        <ul className={styles.cards}>
+          {spots.map((s) => (
+            <li key={s.id}>
+              <a href={`#/spot/${s.id}`} className={styles.card}>
+                <span className={styles.photo}>
+                  <SpotThumb spot={s} className={styles.img} />
+                  <span className={styles.badge}>{s.no}경</span>
                 </span>
-                <span className={styles.tileName}>
-                  <span className={`num ${styles.tileNo}`}>{s.no}</span>
-                  {s.name}
-                </span>
+                <span className={styles.title}>{s.name}</span>
+                <span className={styles.meta}>{s.description}</span>
               </a>
             </li>
           ))}
         </ul>
       </section>
+
+      <TodayCard onPickTime={onPickTime} />
 
       <footer className={styles.footer}>
         사진: 1·2·3·4·5·7경 직접 촬영, 6·8·9경 한국관광재단(공공누리 제1유형) · 360° 원본: 한국체육산업개발 올림픽공원

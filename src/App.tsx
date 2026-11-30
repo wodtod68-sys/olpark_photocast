@@ -96,7 +96,7 @@ export function App() {
       date && hour !== null ? `${Number(date.slice(5, 7))}월 ${Number(date.slice(8, 10))}일 ${hour}시` : null;
     return (
       <AppShell active={route.view === 'home' ? 'home' : route.mode} masthead>
-        {route.view === 'home' && <HomeScreen spots={nine} onPickTime={pickTime} />}
+        {route.view === 'home' && <HomeScreen spots={nine} today={today} onPickTime={pickTime} />}
         {route.view === 'browse' && !route.list && <MapScreen spots={route.mode === 'vr' ? spots : nine} mode={route.mode} />}
         {route.view === 'browse' && route.list && <SpotsScreen spots={route.mode === 'vr' ? spots : nine} mode={route.mode} pending={pending} />}
       </AppShell>

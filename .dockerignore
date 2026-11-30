@@ -1,0 +1,13 @@
+node_modules
+dist
+server/.venv
+server/.env
+server/cache
+server/outputs
+server/user_photos
+server/lab_data
+server/lab.db*
+server/.lab_secret
+crowd/data
+crowd/.env
+.git

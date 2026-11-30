@@ -1,0 +1,27 @@
+# Render 블루프린트: 대시보드에서 New → Blueprint → 이 저장소 → design-v4 브랜치
+services:
+  - type: web
+    name: olpark-9gyeong
+    runtime: docker
+    region: singapore          # 한국과 가장 가까운 지역
+    plan: starter              # 저장 디스크는 유료 플랜에서만 붙는다 (메모리가 모자라면 standard)
+    branch: design-v4
+    autoDeploy: true           # 이 브랜치에 push하면 다시 배포
+    healthCheckPath: /api/health
+    envVars:
+      - key: GEMINI_API_KEY    # 대시보드에서 직접 입력 (깃에 넣지 않음)
+        sync: false
+      - key: LAB_PASSCODE      # 실험실 비밀번호, 직접 입력
+        sync: false
+      - key: LAB_USERS         # 실험실 사용자 이름(쉼표로), 직접 입력
+        sync: false
+      - key: LAB_SECRET        # 로그인 쿠키 서명용, Render가 만들어 줌
+        generateValue: true
+      - key: DAILY_LIMIT       # 공개 화면 하루 생성 한도(이미지+VR)
+        value: "30"
+      - key: DATA_DIR
+        value: /var/data
+    disk:
+      name: olpark-data
+      mountPath: /var/data
+      sizeGB: 1

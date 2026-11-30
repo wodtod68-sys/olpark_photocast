@@ -8,13 +8,14 @@ usage         사용자별·날짜별 실제 API 호출 수 (캐시 적중은 �
 """
 from __future__ import annotations
 import json
+import os
 import sqlite3
 import threading
 from datetime import datetime, timezone
 from pathlib import Path
 
 SERVER = Path(__file__).resolve().parents[1]
-DB_PATH = SERVER / "lab.db"
+DB_PATH = Path(os.environ.get("LAB_DB") or SERVER / "lab.db")   # 배포 때는 저장 디스크(render_start.sh)
 DATA = SERVER / "lab_data"
 
 SCHEMA = """

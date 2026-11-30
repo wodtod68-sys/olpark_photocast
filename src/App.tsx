@@ -5,6 +5,7 @@ import { AppShell } from './components/AppShell';
 import { HomeScreen } from './components/HomeScreen';
 import { MapScreen } from './components/MapScreen';
 import { SpotsScreen } from './components/SpotsScreen';
+import { PhotoReview } from './components/PhotoReview';
 import { LIST_LABEL } from './components/ViewSwitch';
 import { PickScreen } from './components/PickScreen';
 import { ResultScreen } from './components/ResultScreen';
@@ -27,11 +28,13 @@ type Route =
   | Browse
   | { view: 'pick'; mode: Mode; spotId: string }
   | { view: 'result'; mode: Mode; spotId: string; date: string; hour: number }
-  | { view: 'lab' };
+  | { view: 'lab' }
+  | { view: 'review' };
 
 function readRoute(): Route {
   const h = window.location.hash;
   if (h.startsWith('#/lab')) return { view: 'lab' };
+  if (h.startsWith('#/photos-review')) return { view: 'review' };
   if (h.startsWith('#/map')) return { view: 'browse', mode: 'image', list: false };
   if (h.startsWith('#/spots')) return { view: 'browse', mode: 'image', list: true };
   const b = h.match(/^#\/(image|vr)(\/list)?\/?$/);
@@ -73,6 +76,13 @@ export function App() {
     }
     window.scrollTo(0, 0);
   }, [route]);
+
+  if (route.view === 'review')
+    return (
+      <AppShell active="home" masthead>
+        <PhotoReview />
+      </AppShell>
+    );
 
   if (route.view === 'lab')
     return (

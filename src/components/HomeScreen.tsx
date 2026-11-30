@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
-import { getToday } from '../data/api';
+import { getToday, getUserPhotos, type UserPhoto } from '../data/api';
+import { PhotoUpload } from './PhotoUpload';
 import type { Spot, TodayHour, TodayWeather } from '../data/types';
 import { ALL_PLACES, vrPreview } from '../data/spots';
 import { PEOPLE } from '../data/people';
@@ -156,8 +157,16 @@ const FILTERS: { id: Filter; label: string }[] = [
 
 // 버전 4 (DESIGN.md pinterest): 크림색 첫 띠(큰 제목 + 빨간 버튼) → 고르기 칩 → 사진 벽(masonry).
 // 사진은 원래 비율 그대로 칸을 채우고(세로 9경, 가로 실외 사진이 섞여 벽이 엇갈린다), 이름은 사진 아래 한 줄
+const API = import.meta.env.VITE_API_BASE ?? '';
+const spotName = (id: string) => ALL_PLACES.find((p) => p.id === id)?.name ?? '';
+
 export function HomeScreen({ onPickTime }: Props) {
   const [filter, setFilter] = useState<Filter>('all');
+  const [uploading, setUploading] = useState(false);
+  const [userPhotos, setUserPhotos] = useState<UserPhoto[]>([]);
+  useEffect(() => {
+    if (filter === 'people') getUserPhotos().then(setUserPhotos);
+  }, [filter]);
   const pins = filter === 'people' ? [] : ALL_PLACES.filter((s) => filter === 'all' || (filter === 'nine' ? s.no > 0 : s.no === 0));
   return (
     <main className={styles.page}>
@@ -193,8 +202,39 @@ export function HomeScreen({ onPickTime }: Props) {
 
       {filter === 'people' ? (
         <>
-          <p className={styles.peopleLead}>사람들이 공원에서 찍어 자유 이용으로 공개한 사진이에요. 누르면 원본으로 가요.</p>
+          <div className={styles.ctas}>
+            <button type="button" className={styles.btn} onClick={() => setUploading((u) => !u)}>
+              {uploading ? '올리기 닫기' : '내 사진 올리기'}
+            </button>
+          </div>
+          <p className={styles.peopleLead}>
+            공원에서 찍은 사진을 날짜·시각과 함께 올려 주세요. 확인 후 이 벽에 걸리고, 동의하면 예상 사진을 고치는 데도
+            쓰여요.
+          </p>
+          {uploading && <PhotoUpload onClose={() => setUploading(false)} />}
           <ul className={styles.wall}>
+            {userPhotos.map((p, i) => (
+              <li key={`u${p.id}`} className={styles.pin} style={{ animationDelay: `${Math.min(i, 12) * 40}ms` }}>
+                <a href={`${API}${p.url}`} target="_blank" rel="noreferrer" className={styles.pinLink}>
+                  <span className={styles.pinImgBox}>
+                    <img
+                      className={styles.pinImg}
+                      src={`${API}${p.thumb_url}`}
+                      alt={p.caption || '사람들이 찍은 올림픽공원 사진'}
+                      loading="lazy"
+                      width={p.w}
+                      height={p.h}
+                    />
+                    {spotName(p.spot) && <span className={styles.pill}>{spotName(p.spot)}</span>}
+                  </span>
+                  {p.caption && <span className={styles.pinName}>{p.caption}</span>}
+                  <span className={styles.pinCredit}>
+                    {p.nickname}
+                    {p.taken_at && ` · ${p.taken_at.slice(0, 10).replaceAll('-', '.')} ${p.taken_at.slice(11, 16)}`}
+                  </span>
+                </a>
+              </li>
+            ))}
             {PEOPLE.map((p, i) => (
               <li key={p.file} className={styles.pin} style={{ animationDelay: `${Math.min(i, 12) * 40}ms` }}>
                 <a href={p.page} target="_blank" rel="noreferrer" className={styles.pinLink}>

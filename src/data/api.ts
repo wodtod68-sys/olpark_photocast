@@ -70,3 +70,54 @@ export async function getVr(spotId: string, datetime: string): Promise<VrForecas
     return fallback(`360° 예상 이미지를 만들지 못해 원본을 보여 줘요. ${reason}`, baseSrc);
   }
 }
+
+// ── 사람들이 찍은 사진 (server/photos.py) ──
+export interface UserPhoto {
+  id: number;
+  url: string;
+  thumb_url: string;
+  w: number;
+  h: number;
+  spot: string;
+  taken_at: string | null;
+  caption: string;
+  nickname: string;
+  status?: string;
+  taken_src?: string;
+  consent_research?: boolean;
+}
+
+const base = () => API_BASE ?? '';
+
+export async function getUserPhotos(): Promise<UserPhoto[]> {
+  if (API_BASE === undefined) return [];
+  const res = await fetch(`${base()}/api/photos`);
+  return res.ok ? res.json() : [];
+}
+
+// 올리기: 성공하면 { id, status: 'pending' | 'approved', taken_at }
+export async function uploadUserPhoto(form: FormData): Promise<{ id: number; status: string; taken_at: string | null }> {
+  if (API_BASE === undefined) throw new Error('서버가 연결되지 않았어요');
+  const res = await fetch(`${base()}/api/photos`, { method: 'POST', body: form });
+  const body = await res.json().catch(() => null);
+  if (!res.ok) throw new Error(body?.detail ?? `서버 응답 ${res.status}`);
+  return body;
+}
+
+// 검토(실험실 로그인 쿠키 필요)
+export async function reviewList(status = 'pending'): Promise<UserPhoto[]> {
+  const res = await fetch(`${base()}/api/lab/user-photos?status=${status}`, { credentials: 'include' });
+  const body = await res.json().catch(() => null);
+  if (!res.ok) throw new Error(body?.detail ?? `서버 응답 ${res.status}`);
+  return body;
+}
+
+export async function reviewSet(id: number, status: 'approved' | 'rejected' | 'pending') {
+  const res = await fetch(`${base()}/api/lab/user-photos/${id}`, {
+    method: 'POST',
+    credentials: 'include',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ status }),
+  });
+  if (!res.ok) throw new Error(`서버 응답 ${res.status}`);
+}

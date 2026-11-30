@@ -6,7 +6,7 @@
 
 - 프론트엔드: Vite + React + TS (`src/`)
 - AI 예상 이미지 서버: FastAPI + forecast 패키지 + Gemini 이미지 편집 (`server/`)
-- 서버 없이도 프론트는 돈다(자리표시 이미지). 혼잡도는 아직 `src/data/mock.ts`의 계산을 쓴다.
+- 서버 없이도 프론트는 돈다(자리표시 이미지). 혼잡도는 `crowd/` 엔진이 만든 `public/crowd_forecast.json`(공원 전체 점수, 기간 밖이면 `src/data/mock.ts`)을 쓴다.
 
 ## 구조
 
@@ -14,7 +14,7 @@
 flowchart LR
   subgraph 브라우저
     UI[ResultScreen] -->|getForecast| API[src/data/api.ts]
-    API -->|혼잡도| MOCK[mock.ts crowd]
+    API -->|혼잡도| MOCK[public/crowd_forecast.json<br/>crowd/ 엔진]
   end
   API -->|GET /api/forecast<br/>spot, datetime| SRV[server/app.py<br/>FastAPI]
   SRV -->|있으면 즉시| CACHE[(server/cache/<br/>이미지 + result.json)]

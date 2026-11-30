@@ -34,9 +34,9 @@ src/                      프론트 (Vite + React 19 + TS, CSS Modules, 라우�
                           MapScreen(Leaflet + OpenStreetMap 실제 지도, 9경 마커), SpotsScreen(9경 카드), SpotThumb(사진 없으면 자리표시),
                           PickScreen·WhenPicker(날짜·시간), ResultScreen·ForecastImage(결과 이미지+요약 줄), CrowdReading(혼잡도), TopBar,
                           VrScreen(lazy, Pannellum 2.5.6 360° 보기, 예상/원본 전환, 나침반), ViewSwitch(지도/9경 목록 전환 + 모드별 문구)
-  data/api.ts             화면이 부르는 함수: getSpots(), getForecast()(서버 이미지 + mock 혼잡도, 실패 시 자리표시), getToday()(/api/today), getVr()(/api/vr, 실패 시 원본 360°)
+  data/api.ts             화면이 부르는 함수: getSpots(), getForecast()(서버 이미지 + 혼잡도 엔진 JSON(기간 밖이면 mock), 실패 시 자리표시), getToday()(/api/today), getVr()(/api/vr, 실패 시 원본 360°)
   data/spots.ts           9경 9곳(이름·설명·위경도·사진·ready, 모두 ready) + VR_PLACES(실외투어 7곳, VR만) · ALL_PLACES · spotTag()
-  data/mock.ts            혼잡도 계산과 자리표시 이미지 — 혼잡도는 아직 가짜
+  data/mock.ts            자리표시 이미지와 예비 혼잡도(엔진 JSON 기간 밖일 때만)
   data/types.ts           Spot, Forecast(conditions·summary·status·note 포함)
   lab/                    프롬프트 실험실 화면 (실험·기록·그리드/검증 세트·실제 사진 탭). 서비스 화면과 번들 분리
   styles/                 공통 CSS 토큰(base.css)
@@ -111,7 +111,7 @@ VR만 되는 실외투어 장소(`VR_PLACES`, no=0): `peace` 평화의 광장 ·
 - `/api/forecast` 응답에 `basis`, `lamps`가 있다. 오류는 사용자용 문장(크레딧 소진 503, 한도 429, 자료 없음 422).
 - 지도 타일은 OpenStreetMap 공개 타일(출처 표기 필수, 대량 트래픽이면 다른 타일 서버 필요).
 - 스팟 소개 사진(`public/images`, 관광공사 사진)은 예상 이미지의 기준 사진(`server/base_photos`)과 찍은 자리가 다르다(특히 장미광장·나홀로나무).
-- `getSpots()`와 혼잡도는 아직 `mock.ts`. 공공데이터 혼잡도 연동은 미구현.
+- `getSpots()`는 `spots.ts`. 혼잡도는 `crowd/` 엔진(2025 올림픽공원 주차·공연 공공데이터)이 만든 `public/crowd_forecast.json`(2026-12-01 ~ 2027-02-28, 공원 전체 점수 하나, 모든 스팟 같은 값). 기간 밖이면 `mock.ts`. 다시 만들기는 `crowd/README.md`.
 - 서버 없이도 프론트는 돈다(`VITE_API_BASE` 미설정이면 mock 이미지). `.env.example` 참고: `VITE_API_BASE=`(빈 값)이면 Vite 프록시 사용.
 - 화면 문구·주석은 한국어. CSS는 CSS Modules + `src/styles/base.css`의 색·글꼴 토큰(신문 지면 느낌: `--paper`, `--ink`, `--accent`, serif 제목).
 

@@ -10,9 +10,9 @@ export async function getSpots(): Promise<Spot[]> {
   return MOCK_SPOTS;
 }
 
-// 혼잡도 엔진(crowd/)이 만든 정적 JSON. public/crowd_forecast.json, 2026-12-01 ~ 2027-02-28 07~22시
+// 혼잡도 엔진(crowd/)이 만든 정적 JSON. public/crowd_forecast.json, 2026-12-01 ~ 2027-02-28 06~22시
+// 공원 전체 점수 하나라서 모든 스팟이 같은 값을 쓴다.
 interface CrowdRecord {
-  spot_id: string;
   datetime: string;
   crowd_score: number;
   crowd_level: CrowdLevel;
@@ -23,14 +23,14 @@ let crowdTable: Promise<Map<string, CrowdRecord>> | undefined;
 function loadCrowd(): Promise<Map<string, CrowdRecord>> {
   crowdTable ??= fetch(`${import.meta.env.BASE_URL}crowd_forecast.json`)
     .then((res) => (res.ok ? (res.json() as Promise<CrowdRecord[]>) : []))
-    .then((rows) => new Map(rows.map((r) => [`${r.spot_id}|${r.datetime}`, r])))
+    .then((rows) => new Map(rows.map((r) => [r.datetime, r])))
     .catch(() => new Map());
   return crowdTable;
 }
 
-// JSON에 있는 스팟·시각이면 엔진 값, 없으면(기간 밖, 엔진에 없는 스팟) mock 값
-async function crowdFor(spotId: string, datetime: string, fallback: Forecast['crowd']): Promise<Forecast['crowd']> {
-  const r = (await loadCrowd()).get(`${spotId}|${datetime}`);
+// JSON에 있는 시각이면 엔진 값, 없으면(기간 밖) mock 값
+async function crowdFor(datetime: string, fallback: Forecast['crowd']): Promise<Forecast['crowd']> {
+  const r = (await loadCrowd()).get(datetime);
   return r ? { score: r.crowd_score, level: r.crowd_level, reason: r.reason } : fallback;
 }
 
@@ -38,7 +38,7 @@ async function crowdFor(spotId: string, datetime: string, fallback: Forecast['cr
 // 이미지는 서버 결과, 혼잡도는 엔진 JSON(없으면 mock). 서버 실패·한도 초과면 자리표시 이미지와 사유를 넘긴다.
 export async function getForecast(spotId: string, datetime: string): Promise<Forecast> {
   const base = mockForecast(spotId, datetime);
-  const mock = { ...base, crowd: await crowdFor(spotId, datetime, base.crowd) };
+  const mock = { ...base, crowd: await crowdFor(datetime, base.crowd) };
   if (API_BASE === undefined) return mock;
 
   try {

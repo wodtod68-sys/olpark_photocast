@@ -44,8 +44,8 @@
  "rose": {
   "name": "장미광장",
   "spot": "rose",
-  "heading": 0,
-  "how": "추정(타워 안 보임) — 방향 영향 적은 조건만",
+  "heading": 180,
+  "how": "공 조형물 방위로 계산(2026-11-30): 파노라마에서 조형물이 ±180°, 9경 사진(나침반 0°)이 같은 초록 길 축에서 조형물을 봄 → 가운데는 남쪽",
   "base_datetime": "2025-10-08 14:00",
   "subjects": "the large red-and-blue striped sphere sculpture in its white frame, the two small white colonnade pavilions (a circle of slim columns holding up a thin flat ring-shaped roof that is open to the sky in the middle), the metal arbor, the rose beds, the brick paths, the narrow strip of green artificial turf in the center, the round concrete hall and the office buildings in the background, ",
   "subjects_short": "the sphere sculpture and the rose beds",
@@ -91,7 +91,7 @@
   "base_datetime": "2025-10-08 14:00",
   "subjects": "the World Peace Gate (two massive white pillars holding up a wide wing-shaped roof whose underside is painted in red, blue and other colors), the round stone monument with its low chain fence in the foreground, the two low round concrete lamp stands on the plaza, the row of short white posts along the lawn, the high-rise office buildings, the apartments and the tall tower in the distance, ",
   "subjects_short": "the World Peace Gate",
-  "ground": "the stone-paved plaza",
+  "ground": "the stone-paved plaza (stone paving all around the camera; lawn only in narrow strips far back)",
   "trees": [
    {
     "species": "활엽수",
@@ -99,7 +99,7 @@
    },
    {
     "species": "잔디",
-    "description": "the strips of lawn along the plaza"
+    "description": "the narrow strips of lawn far back along the edges of the plaza (everything near the camera is stone paving, not lawn)"
    }
   ],
   "lamps": {

@@ -10,10 +10,10 @@
 }
 
 .score {
-  font-size: 72px;
-  font-weight: 700;
-  line-height: 0.9;
-  letter-spacing: -0.03em;
+  font-size: 80px;
+  font-weight: 800;
+  line-height: 0.86;
+  letter-spacing: -0.06em;
 }
 
 .outof {
@@ -23,9 +23,9 @@
 
 .level {
   margin-left: 10px;
-  font-family: var(--serif);
   font-size: 26px;
-  font-weight: 700;
+  font-weight: 800;
+  letter-spacing: -0.04em;
 }
 
 /* 신문 예보면의 눈금자 */

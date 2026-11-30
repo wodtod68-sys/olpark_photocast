@@ -1,16 +1,24 @@
 :root {
-  --paper: #ffffff;
-  --paper-deep: #f2f2f0;
-  --ink: #1d1c1a;
-  --ink-2: rgba(29, 28, 26, 0.64);
-  --ink-3: rgba(29, 28, 26, 0.42);
-  --rule: rgba(29, 28, 26, 0.2);
-  --accent: #c8401e;
+  /* 사진이 주인공: 따뜻한 종이색 바탕, 거의 검정 글씨, 색은 사진이 낸다. 강조색은 '추천 시간' 하나에만 */
+  --paper: #f4f2ed;
+  --paper-deep: #e9e6df;
+  --ink: #141412;
+  --ink-2: #57544e;
+  --ink-3: #8a867e;
+  --rule: #d9d5cc;
+  --accent: #d4541f; /* 해 질 녘 주황: 추천 시간·선택 표시만 */
 
-  --serif: 'Noto Serif KR', 'Nanum Myeongjo', 'AppleMyungjo', serif;
+  /* 글꼴 하나(Pretendard). 예전 명조 제목은 걷어 내고 --serif도 같은 글꼴의 굵은 제목으로 */
   --sans: 'Pretendard Variable', Pretendard, -apple-system, 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif;
+  --serif: var(--sans);
+  --display-track: -0.035em;
+
+  /* 움직임 (Emil Kowalski 기준: 들어올 때 ease-out, UI는 300ms 안) */
+  --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+  --ease-in-out: cubic-bezier(0.77, 0, 0.175, 1);
 
   --gutter: 16px;
+  --top-h: 0px; /* 데스크톱 위 메뉴 줄 높이 (폰은 0) */
   color-scheme: light;
 }
 
@@ -22,7 +30,8 @@
 
 @media (min-width: 960px) {
   :root {
-    --gutter: 32px;
+    --gutter: 40px;
+    --top-h: 56px;
   }
 }
 
@@ -43,8 +52,19 @@ body {
   font-family: var(--sans);
   font-size: 15px;
   line-height: 1.6;
+  letter-spacing: -0.01em;
   word-break: keep-all;
+  caret-color: var(--accent);
+  -webkit-font-smoothing: antialiased;
   overflow-wrap: break-word;
+}
+
+h1,
+h2,
+h3 {
+  font-weight: 700;
+  letter-spacing: var(--display-track);
+  text-wrap: balance;
 }
 
 h1,
@@ -87,8 +107,37 @@ button:disabled {
 }
 
 :focus-visible {
-  outline: 2px solid var(--accent);
-  outline-offset: 2px;
+  outline: 2px solid var(--ink);
+  outline-offset: 3px;
+}
+
+::selection {
+  background: var(--ink);
+  color: var(--paper);
+}
+
+html {
+  scrollbar-color: var(--ink-3) var(--paper);
+}
+
+a {
+  text-underline-offset: 0.2em;
+  text-decoration-thickness: 1px;
+}
+
+/* 누르는 것은 눌리는 느낌 (scale 0.97, 160ms) */
+button,
+a {
+  -webkit-tap-highlight-color: transparent;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
 }
 
 /* 항목 이름: 날짜, 시간, 혼잡도 */

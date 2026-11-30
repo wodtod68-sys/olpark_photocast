@@ -35,14 +35,14 @@ function TodayCard({ onPickTime }: { onPickTime: (date: string, hour: number) =>
   if (error)
     return (
       <section className={styles.today}>
-        <h2 className={styles.h2}>오늘 올림픽공원 사진 날씨</h2>
+        <h2 className={styles.h2}>오늘의 사진 날씨</h2>
         <p className={styles.muted}>날씨를 불러오지 못했어요. {error}</p>
       </section>
     );
   if (!data)
     return (
       <section className={styles.today} aria-busy>
-        <h2 className={styles.h2}>오늘 올림픽공원 사진 날씨</h2>
+        <h2 className={styles.h2}>오늘의 사진 날씨</h2>
         <p className={styles.muted}>날씨를 불러오는 중…</p>
       </section>
     );
@@ -57,7 +57,7 @@ function TodayCard({ onPickTime }: { onPickTime: (date: string, hour: number) =>
   return (
     <section className={styles.today}>
       <h2 className={styles.h2}>
-        {data.is_today ? '오늘' : '내일'} 올림픽공원 사진 날씨 <span className={styles.date}>{dayLabel}</span>
+        {data.is_today ? '오늘' : '내일'}의 사진 날씨 <span className={styles.date}>{dayLabel}</span>
       </h2>
 
       <div className={styles.scoreRow}>
@@ -106,7 +106,7 @@ function TodayCard({ onPickTime }: { onPickTime: (date: string, hour: number) =>
         )}
       </dl>
 
-      <p className={styles.hint}>시간을 누르면 그 시각으로 스팟을 고를 수 있어요.</p>
+      <p className={styles.hint}>막대를 누르면 그 시각으로 장소를 고를 수 있어요.</p>
       <ol className={styles.hours}>
         {data.hours.map((h) => {
           const past = data.is_today && h.hour < data.now_hour;
@@ -143,62 +143,78 @@ interface Props {
   onPickTime: (date: string, hour: number) => void;
 }
 
+// 모자이크 칸 크기: 첫 칸만 크게, 나머지는 줄마다 리듬을 바꾼다 (같은 크기 카드 줄 X)
+const TILE = ['big', 'tall', 'wide', 'wide', 'std', 'std', 'std', 'wide', 'wide'] as const;
+
+const BASE = import.meta.env.BASE_URL;
+
 export function HomeScreen({ spots, onPickTime }: Props) {
-  const ready = spots.filter((s) => s.ready);
+  const hero = spots.find((s) => s.id === 'naholo');
   return (
     <main className={styles.page}>
-      <section className={styles.intro}>
-        <p className={styles.kicker}>올림픽공원 사진 예보</p>
-        <h1 className={styles.h1}>가고 싶은 날, 그 시간의 풍경을 미리 봐요</h1>
-        <p className={styles.lead}>
-          올림픽공원 9경 중 한 곳과 날짜·시간을 고르면, 그때의 해 위치·날씨·미세먼지·꽃과 단풍 시기를 반영해 AI가 예상
-          풍경을 그려 드려요. 언제 가야 원하는 사진을 찍을 수 있을지 미리 확인해 보세요.
-        </p>
-        <ol className={styles.steps}>
-          <li>
-            <b>1</b> 스팟 고르기
-          </li>
-          <li>
-            <b>2</b> 날짜·시간 고르기
-          </li>
-          <li>
-            <b>3</b> AI 예상 이미지 또는 360° VR 보기
-          </li>
-        </ol>
-        <div className={styles.ctas}>
-          <a href="#/image" className={styles.cta}>
-            이미지 만들기
-            <span>그 시간의 예상 사진 한 장</span>
-          </a>
-          <a href="#/vr" className={styles.cta}>
-            360° VR 만들기
-            <span>9경 모두, 끌어서 사방을 둘러보기</span>
-          </a>
+      <section className={styles.hero} aria-labelledby="hero-title">
+        {hero?.photo && (
+          <img
+            className={styles.heroImg}
+            src={`${BASE}${hero.photo.src}`}
+            alt="몽촌토성 잔디 언덕에 홀로 선 나홀로나무"
+            style={{ objectPosition: '50% 58%' }}
+          />
+        )}
+        <div className={styles.heroText}>
+          <h1 id="hero-title" className={styles.h1}>
+            그날 그 시간의
+            <br />
+            올림픽공원
+          </h1>
+          <div className={styles.heroSide}>
+            <p className={styles.lead}>
+              9경 중 한 곳과 날짜·시간을 고르면, 그때의 해 높이·구름·미세먼지·계절을 입힌 예상 사진을 만들어 드려요.
+            </p>
+            <div className={styles.ctas}>
+              <a href="#/image" className={styles.cta}>
+                예상 사진 만들기
+              </a>
+              <a href="#/vr" className={`${styles.cta} ${styles.ctaGhost}`}>
+                360° VR로 둘러보기
+              </a>
+            </div>
+          </div>
         </div>
       </section>
 
       <TodayCard onPickTime={onPickTime} />
 
-      <section className={styles.spots}>
+      <section className={styles.spots} aria-labelledby="spots-title">
         <div className={styles.spotsHead}>
-          <h2 className={styles.h2}>지금 예상 이미지를 볼 수 있는 곳</h2>
-          <a href="#/image/list" className={styles.more}>
-            9경 모두 보기 →
+          <h2 id="spots-title" className={styles.h2}>
+            올림픽공원 9경
+          </h2>
+          <a href="#/image" className={styles.more}>
+            지도에서 보기
           </a>
         </div>
-        <ul className={styles.spotList}>
-          {ready.map((s) => (
-            <li key={s.id}>
-              <a href={`#/spot/${s.id}`} className={styles.spot}>
-                <SpotThumb spot={s} className={styles.spotImg} />
-                <span className={styles.spotName}>
-                  <span className={styles.spotNo}>{s.no}경</span> {s.name}
+        <ul className={styles.mosaic}>
+          {spots.map((s, i) => (
+            <li key={s.id} className={styles.tile} data-size={TILE[i % TILE.length]}>
+              <a href={`#/spot/${s.id}`} className={styles.tileLink}>
+                <span className={styles.tileFrame}>
+                  <SpotThumb spot={s} className={styles.tileImg} />
+                </span>
+                <span className={styles.tileName}>
+                  <span className={`num ${styles.tileNo}`}>{s.no}</span>
+                  {s.name}
                 </span>
               </a>
             </li>
           ))}
         </ul>
       </section>
+
+      <footer className={styles.footer}>
+        사진: 1·2·3·4·5·7경 직접 촬영, 6·8·9경 한국관광재단(공공누리 제1유형) · 360° 원본: 한국체육산업개발 올림픽공원
+        사이버 투어(사용 허락) · 지도: OpenStreetMap
+      </footer>
     </main>
   );
 }

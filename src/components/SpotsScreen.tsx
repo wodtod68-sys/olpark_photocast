@@ -22,22 +22,17 @@ export function SpotsScreen({ spots, mode, pending }: { spots: Spot[]; mode: Mod
         {spots.map((s) => (
           <li key={s.id}>
             <a href={pickHash(mode, s.id)} className={styles.card} data-ready={ok(s) || undefined}>
+              <span className={styles.thumbFrame}>
               {mode === 'vr' ? (
                 <img className={styles.thumb} src={`${import.meta.env.BASE_URL}${s.pano.src}`} alt="" loading="lazy" />
               ) : (
                 <SpotThumb spot={s} className={styles.thumb} />
               )}
+              </span>
               <div className={styles.body}>
                 <h2 className={styles.name}>{s.name}</h2>
-                <p className={styles.tags}>
-                  <span className={styles.no}>{spotTag(s)}</span>
-                  {mode === 'vr' ? (
-                    <span className={styles.ready}>360° VR</span>
-                  ) : s.ready ? (
-                    <span className={styles.ready}>AI 예상 이미지</span>
-                  ) : (
-                    <span className={styles.soon}>준비 중</span>
-                  )}
+                <p className={styles.meta}>
+                  {spotTag(s)} · {mode === 'vr' ? '360° VR' : s.ready ? '예상 사진' : '준비 중'}
                 </p>
               </div>
             </a>

@@ -1,18 +1,33 @@
+/* 지도 / 목록: 연한 바탕 위 알약 두 개, 지금 것만 검정 */
 .switch {
   display: inline-flex;
-  border: 1px solid var(--ink);
-  background: var(--paper);
+  padding: 3px;
+  border-radius: 999px;
+  background: var(--paper-deep);
 }
 
 .switch a {
-  padding: 6px 14px;
+  display: inline-flex;
+  align-items: center;
+  min-height: 36px;
+  padding: 0 16px;
+  border-radius: 999px;
   font-size: 14px;
-  font-weight: 700;
-  color: var(--ink);
+  font-weight: 600;
+  color: var(--ink-2);
   text-decoration: none;
+  transition:
+    background-color 200ms var(--ease-out),
+    color 200ms ease;
 }
 
 .switch a[aria-current='page'] {
   background: var(--ink);
   color: var(--paper);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .switch a:not([aria-current='page']):hover {
+    color: var(--ink);
+  }
 }

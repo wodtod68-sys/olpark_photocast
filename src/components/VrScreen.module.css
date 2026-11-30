@@ -1,7 +1,7 @@
 /* 폰: 파노라마가 화면 위쪽을 넉넉히 차지. 가로 화면에서는 ResultScreen의 .stage 격자 왼쪽 칸을 꽉 채운다 */
 .frame {
   position: relative;
-  height: calc(100svh - 56px - 160px);
+  height: calc(100svh - 56px - 160px - var(--top-h));
   min-height: 340px;
   background: var(--paper-deep);
 }
@@ -22,11 +22,14 @@
   z-index: 3;
   top: 12px;
   left: 12px;
-  padding: 4px 10px;
-  background: var(--ink);
-  color: var(--paper);
-  font-size: 13px;
-  font-weight: 700;
+  padding: 4px 11px;
+  border-radius: 999px;
+  background: rgba(20, 20, 18, 0.55);
+  color: #fff;
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  font-size: 12px;
+  font-weight: 600;
   pointer-events: none;
 }
 
@@ -37,12 +40,21 @@
   left: 50%;
   transform: translateX(-50%);
   display: inline-flex;
-  border: 1px solid var(--ink);
-  background: var(--paper);
+  padding: 3px;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--paper) 88%, transparent);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  box-shadow: 0 2px 12px rgba(0, 0, 0, 0.18);
 }
 
 .toggle button {
-  padding: 8px 18px;
+  min-height: 38px;
+  padding: 0 18px;
+  border-radius: 999px;
+  transition:
+    background-color 200ms var(--ease-out),
+    color 200ms ease;
   border: 0;
   background: none;
   font: inherit;

@@ -81,6 +81,15 @@ README의 "실행"대로 서버를 띄우고 http://localhost:5173/#/lab (개발
 가운데의 **shared로 승격…** → 바뀌는 줄(diff) 확인 → **승격 확인**.
 새 shared 버전이 생기고, **공개 화면도 그 버전으로 예측**한다. 예전 shared는 목록에 "(지난 shared)"로 남는다.
 
+## 7-1. 깃에서 받은 최신 프롬프트로 맞추기 (예전 실험실 자료가 있을 때)
+깃의 `server/forecast/config/`가 최신 공용 프롬프트예요. 내 컴퓨터 실험실 DB에 예전 공용 버전이 남아 있으면
+공개 화면·실험실이 그 예전 것을 써요. 받은 뒤 한 번 실행하세요(예전 실험·이미지·점수는 그대로 남아요).
+
+```bash
+server/.venv/bin/python scripts/use_repo_prompt.py --dry-run   # 무엇이 다른지만 보기
+server/.venv/bin/python scripts/use_repo_prompt.py             # 새 shared 버전으로 올리기
+```
+
 ## 8. 템플릿 문장 구조
 블록 순서: 시간 변화 → 보존 → 태양·날씨 → 결과(빛·그림자) → 노출 변화 → 하늘·대기 → 수목 → 지면 → 미화 금지.
 조건마다 쓰이는 문장이 다르다(예: 비가 오면 태양 위치·그림자 문장 대신 "Weather: it is raining…"). 실험 탭 가운데에는 지금 조건에서 쓰이는 문장만 나온다.

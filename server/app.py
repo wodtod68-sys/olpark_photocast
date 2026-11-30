@@ -45,7 +45,7 @@ MAX_DAYS_AHEAD = 366        # 2주 안은 예보, 그 뒤는 작년 같은 날 �
 MAX_DAYS_BACK = 366         # 지난 날짜는 실제 날씨 기록(Open-Meteo 예보 API의 지난 날 / ERA5 아카이브)
 DT_RE = re.compile(r"^\d{4}-\d{2}-\d{2}T\d{2}:00$")
 
-app = FastAPI(title="Olpark Photocast AI forecast")
+app = FastAPI(title="Olpark 9gyeong AI forecast")
 app.add_middleware(CORSMiddleware, allow_origins=["http://localhost:5173", "http://127.0.0.1:5173"],
                    allow_methods=["GET", "POST", "PUT"], allow_headers=["*"], allow_credentials=True)
 app.include_router(lab_router)

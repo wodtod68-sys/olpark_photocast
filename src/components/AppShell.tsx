@@ -50,7 +50,7 @@ export function AppShell({ active, masthead, children }: { active: Tab; masthead
     <div className={styles.shell}>
       <aside className={styles.side}>
         <a className={styles.brand} href="#/">
-          올팍 포토캐스트
+          올팍구경
           <span>올림픽공원 사진 예보</span>
         </a>
         <nav className={styles.sideNav} aria-label="메뉴">
@@ -66,7 +66,7 @@ export function AppShell({ active, masthead, children }: { active: Tab; masthead
       {masthead && (
         <header className={styles.masthead}>
           <a className={styles.mastTitle} href="#/">
-            올팍 포토캐스트
+            올팍구경
           </a>
         </header>
       )}

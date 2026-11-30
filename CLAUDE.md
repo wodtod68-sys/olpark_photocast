@@ -1,4 +1,4 @@
-# CLAUDE.md — 올팍 포토캐스트 (서비스)
+# CLAUDE.md — 올팍구경 (서비스)
 
 Claude Code는 작업 전에 이 파일을 먼저 읽는다. 사람용 설명은 `README.md`, 실험실 사용법은 `LAB_GUIDE.md`.
 

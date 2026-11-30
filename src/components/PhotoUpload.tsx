@@ -55,7 +55,7 @@ export function PhotoUpload({ onClose }: { onClose: () => void }) {
         <p className={styles.note}>
           {result.status === 'approved'
             ? '사진 벽에 바로 걸렸어요.'
-            : '운영자가 확인한 뒤 사진 벽에 걸려요. 보통 하루 안에 확인해요.'}
+            : '운영자가 확인한 뒤 사진 벽에 걸려요.'}
           {result.taken_at && ` 찍은 시각: ${result.taken_at.replace('T', ' ')}`}
         </p>
         <button type="button" className={styles.secondary} onClick={onClose}>

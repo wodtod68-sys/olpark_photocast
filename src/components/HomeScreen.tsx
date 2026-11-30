@@ -208,7 +208,7 @@ export function HomeScreen({ onPickTime }: Props) {
             </button>
           </div>
           <p className={styles.peopleLead}>
-            공원에서 찍은 사진을 날짜·시각과 함께 올려 주세요. 확인 후 이 벽에 걸리고, 동의하면 예상 사진을 고치는 데도
+            공원에서 찍은 사진을 날짜·시각과 함께 올려 주세요. 올리면 바로 이 벽에 걸리고, 동의하면 예상 사진을 고치는 데도
             쓰여요.
           </p>
           {uploading && <PhotoUpload onClose={() => setUploading(false)} />}

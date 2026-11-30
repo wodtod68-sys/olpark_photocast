@@ -32,7 +32,7 @@ from .forecast.common import env_key, log
 from .forecast.generate import model_info, generate_one
 from .lab import core
 from . import photo_score
-from . import pano
+from . import pano, photos
 from .lab.routes import router as lab_router
 
 SERVER = Path(__file__).resolve().parent
@@ -49,6 +49,7 @@ app = FastAPI(title="Olpark Photocast AI forecast")
 app.add_middleware(CORSMiddleware, allow_origins=["http://localhost:5173", "http://127.0.0.1:5173"],
                    allow_methods=["GET", "POST", "PUT"], allow_headers=["*"], allow_credentials=True)
 app.include_router(lab_router)
+app.include_router(photos.router)   # 사람들이 찍은 사진 올리기·검토
 
 _locks: dict[str, asyncio.Lock] = {}
 _usage_lock = asyncio.Lock()

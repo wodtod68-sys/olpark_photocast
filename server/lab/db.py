@@ -126,3 +126,9 @@ def unj(s: str | None, default=None):
     if not s:
         return default
     return json.loads(s)
+
+
+def ensure_schema_extra(sql: str) -> None:
+    """다른 모듈(예: server/photos.py)이 자기 표를 더한다. CREATE TABLE IF NOT EXISTS만."""
+    with _lock:
+        conn().executescript(sql)

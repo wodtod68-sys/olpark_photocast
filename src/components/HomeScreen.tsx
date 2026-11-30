@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { getToday } from '../data/api';
 import type { Spot, TodayHour, TodayWeather } from '../data/types';
-import { SpotThumb } from './SpotThumb';
+import { ALL_PLACES, vrPreview } from '../data/spots';
 import styles from './HomeScreen.module.css';
 
 const WEEKDAYS = ['일', '월', '화', '수', '목', '금', '토'];
@@ -143,77 +143,80 @@ interface Props {
   onPickTime: (date: string, hour: number) => void;
 }
 
-// 모자이크 칸 크기: 첫 칸만 2×2로 크게. 사진이 모두 세로라 나머지는 세로 칸 (가로로 넓은 칸은 사진을 많이 자른다)
-const TILE = ['big', 'std', 'std', 'std', 'std', 'std', 'std', 'std', 'std'] as const;
-
 const BASE = import.meta.env.BASE_URL;
 
-export function HomeScreen({ spots, onPickTime }: Props) {
-  const hero = spots.find((s) => s.id === 'naholo');
+type Filter = 'all' | 'nine' | 'extra';
+const FILTERS: { id: Filter; label: string }[] = [
+  { id: 'all', label: '전체' },
+  { id: 'nine', label: '9경 · 예상 사진' },
+  { id: 'extra', label: '실외투어 · 360° VR' },
+];
+
+// 버전 4 (DESIGN.md pinterest): 크림색 첫 띠(큰 제목 + 빨간 버튼) → 고르기 칩 → 사진 벽(masonry).
+// 사진은 원래 비율 그대로 칸을 채우고(세로 9경, 가로 실외 사진이 섞여 벽이 엇갈린다), 이름은 사진 아래 한 줄
+export function HomeScreen({ onPickTime }: Props) {
+  const [filter, setFilter] = useState<Filter>('all');
+  const pins = ALL_PLACES.filter((s) => filter === 'all' || (filter === 'nine' ? s.no > 0 : s.no === 0));
   return (
     <main className={styles.page}>
       <section className={styles.hero} aria-labelledby="hero-title">
-        {hero?.photo && (
-          <img
-            className={styles.heroImg}
-            src={`${BASE}${hero.photo.src}`}
-            alt="몽촌토성 잔디 언덕에 홀로 선 나홀로나무"
-            style={{ objectPosition: '50% 58%' }}
-          />
-        )}
-        <div className={styles.heroText}>
-          <h1 id="hero-title" className={styles.h1}>
-            그날 그 시간의
-            <br />
-            올림픽공원
-          </h1>
-          <div className={styles.heroSide}>
-            <p className={styles.lead}>
-              9경 중 한 곳과 날짜·시간을 고르면, 그때의 해 높이·구름·미세먼지·계절을 입힌 예상 사진을 만들어 드려요.
-            </p>
-            <div className={styles.ctas}>
-              <a href="#/image" className={styles.cta}>
-                예상 사진 만들기
-              </a>
-              <a href="#/vr" className={`${styles.cta} ${styles.ctaGhost}`}>
-                360° VR로 둘러보기
-              </a>
-            </div>
-          </div>
+        <h1 id="hero-title" className={styles.h1}>
+          그날 그 시간의 올림픽공원
+        </h1>
+        <p className={styles.lead}>장소와 날짜·시간을 고르면 그때의 빛과 하늘, 계절을 입힌 풍경을 보여 드려요.</p>
+        <div className={styles.ctas}>
+          <a href="#/image" className={styles.btn}>
+            예상 사진 만들기
+          </a>
+          <a href="#/vr" className={styles.btnSecondary}>
+            360° VR 만들기
+          </a>
         </div>
       </section>
+
+      <div className={styles.chips} role="tablist" aria-label="장소 고르기">
+        {FILTERS.map((f) => (
+          <button
+            key={f.id}
+            type="button"
+            role="tab"
+            aria-selected={filter === f.id}
+            className={styles.chip}
+            onClick={() => setFilter(f.id)}
+          >
+            {f.label}
+          </button>
+        ))}
+      </div>
+
+      <ul className={styles.wall}>
+        {pins.map((s, i) => {
+          const pv = vrPreview(s);
+          return (
+            <li key={s.id} className={styles.pin} style={{ animationDelay: `${Math.min(i, 12) * 40}ms` }}>
+              <a href={s.no > 0 ? `#/spot/${s.id}` : `#/vr/${s.id}`} className={styles.pinLink}>
+                <span className={styles.pinImgBox}>
+                  <img
+                    className={styles.pinImg}
+                    src={`${BASE}${pv.src}`}
+                    alt=""
+                    loading="lazy"
+                    style={{ objectPosition: pv.position }}
+                  />
+                  <span className={styles.pill}>{s.no > 0 ? `${s.no}경` : '360°'}</span>
+                </span>
+                <span className={styles.pinName}>{s.name}</span>
+              </a>
+            </li>
+          );
+        })}
+      </ul>
 
       <TodayCard onPickTime={onPickTime} />
 
-      <section className={styles.spots} aria-labelledby="spots-title">
-        <div className={styles.spotsHead}>
-          <h2 id="spots-title" className={styles.h2}>
-            올림픽공원 9경
-          </h2>
-          <a href="#/image" className={styles.more}>
-            지도에서 보기
-          </a>
-        </div>
-        <ul className={styles.mosaic}>
-          {spots.map((s, i) => (
-            <li key={s.id} className={styles.tile} data-size={TILE[i % TILE.length]}>
-              <a href={`#/spot/${s.id}`} className={styles.tileLink}>
-                <span className={styles.tileFrame}>
-                  <SpotThumb spot={s} className={styles.tileImg} />
-                </span>
-                <span className={styles.tileName}>
-                  <span className={`num ${styles.tileNo}`}>{s.no}</span>
-                  {s.name}
-                </span>
-              </a>
-            </li>
-          ))}
-        </ul>
-      </section>
-
       <footer className={styles.footer}>
-        사진: 1·2·3·4·5·7경 직접 촬영, 6·8·9경 한국관광재단(공공누리 제1유형) · 360° 원본: 한국체육산업개발 올림픽공원
-        사이버 투어(사용 허락) · 지도: OpenStreetMap
+        사진: 1·2·3·4·5·7경 직접 촬영, 6·8·9경 한국관광재단(공공누리 제1유형), 평화의 광장·소마미술관·벨로드롬 Wikimedia
+        Commons(각 라이선스) · 360° 원본: 한국체육산업개발 올림픽공원 사이버 투어(사용 허락) · 지도: OpenStreetMap
       </footer>
     </main>
   );

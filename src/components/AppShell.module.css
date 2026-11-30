@@ -18,7 +18,8 @@
 .mastTitle {
   font-size: 18px;
   font-weight: 800;
-  letter-spacing: -0.04em;
+  letter-spacing: -0.03em;
+  color: var(--accent);
   text-decoration: none;
 }
 
@@ -77,6 +78,7 @@
   stroke-width: 2.1;
 }
 
+/* 버전 4 데스크톱: primary-nav — 흰 72px, 빨간 로고 왼쪽, 메뉴는 filter-chip(지금 것은 검정 알약) */
 @media (min-width: 960px) {
   .shell {
     padding-bottom: 0;
@@ -96,78 +98,54 @@
     right: 0;
     display: flex;
     align-items: center;
-    justify-content: space-between;
+    gap: 24px;
     height: var(--top-h);
     padding: 0 var(--gutter);
-    background: color-mix(in srgb, var(--paper) 90%, transparent);
-    backdrop-filter: saturate(1.4) blur(14px);
-    -webkit-backdrop-filter: saturate(1.4) blur(14px);
-    border-bottom: 1px solid var(--rule);
+    background: var(--paper);
   }
 
   .brand {
-    display: flex;
-    align-items: baseline;
-    gap: 10px;
-    font-size: 18px;
+    font-size: 20px;
     font-weight: 800;
-    letter-spacing: -0.04em;
+    letter-spacing: -0.03em;
+    color: var(--accent);
     text-decoration: none;
   }
 
   .brand span {
-    font-size: 13px;
-    font-weight: 500;
-    letter-spacing: -0.01em;
-    color: var(--ink-3);
+    display: none;
   }
 
   .sideNav {
     display: flex;
-    gap: 28px;
+    gap: 6px;
   }
 
   .sideItem {
-    position: relative;
     display: flex;
     align-items: center;
-    height: var(--top-h);
-    font-size: 15px;
+    min-height: 48px;
+    padding: 0 16px;
+    border-radius: 9999px;
+    font-size: 16px;
     font-weight: 600;
-    color: var(--ink-2);
+    color: var(--ink);
     text-decoration: none;
-    transition: color 160ms ease;
+    transition: background-color 160ms ease, color 160ms ease;
   }
 
   .sideItem svg {
     display: none;
   }
 
-  /* 지금 화면: 글자 아래 굵은 줄이 메뉴 줄 바닥에 붙는다 */
-  .sideItem::after {
-    content: '';
-    position: absolute;
-    left: 0;
-    right: 0;
-    bottom: -1px;
-    height: 2px;
-    background: var(--ink);
-    transform: scaleX(0);
-    transform-origin: left;
-    transition: transform 200ms var(--ease-out);
-  }
-
   .sideItem[aria-current='page'] {
-    color: var(--ink);
-  }
-
-  .sideItem[aria-current='page']::after {
-    transform: scaleX(1);
+    background: var(--ink);
+    color: #fff;
   }
 }
 
 @media (min-width: 960px) and (hover: hover) and (pointer: fine) {
-  .sideItem:hover {
-    color: var(--ink);
+  .sideItem:not([aria-current='page']):hover {
+    background: var(--paper-deep);
   }
 }

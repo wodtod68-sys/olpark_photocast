@@ -1,24 +1,31 @@
 :root {
-  /* 사진이 주인공: 따뜻한 종이색 바탕, 거의 검정 글씨, 색은 사진이 낸다. 강조색은 '추천 시간' 하나에만 */
-  --paper: #f4f2ed;
-  --paper-deep: #e9e6df;
-  --ink: #141412;
-  --ink-2: #57544e;
-  --ink-3: #8a867e;
-  --rule: #d9d5cc;
-  --accent: #d4541f; /* 해 질 녘 주황: 추천 시간·선택 표시만 */
+  /* 버전 4: DESIGN.md(awesome-design-md / pinterest). 따뜻한 크림색 바탕이 사진 뒤로 물러나고,
+     빨강은 주요 버튼·지금 탭에만. 둥글기는 16px·32px·알약 세 가지뿐 */
+  --paper: #ffffff;
+  --surface-soft: #fbfbf9;
+  --paper-deep: #f6f6f3; /* surface-card */
+  --secondary-bg: #e5e5e0;
+  --ink: #000000;
+  --ink-soft: #211922;
+  --ink-2: #62625b; /* mute */
+  --ink-3: #91918c; /* ash */
+  --rule: #dadad3;
+  --accent: #e60023;
+  --accent-pressed: #cc001f;
+  --focus: #435ee5;
+  --r-md: 16px;
+  --r-lg: 32px;
 
-  /* 글꼴 하나(Pretendard). 예전 명조 제목은 걷어 내고 --serif도 같은 글꼴의 굵은 제목으로 */
-  --sans: 'Pretendard Variable', Pretendard, -apple-system, 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif;
+  /* Pin Sans는 쓸 수 없어 한글 포함 Pretendard */
+  --sans: 'Pretendard Variable', Pretendard, -apple-system, system-ui, 'Apple SD Gothic Neo', sans-serif;
   --serif: var(--sans);
-  --display-track: -0.035em;
+  --display-track: -0.02em;
 
-  /* 움직임 (Emil Kowalski 기준: 들어올 때 ease-out, UI는 300ms 안) */
   --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
   --ease-in-out: cubic-bezier(0.77, 0, 0.175, 1);
 
   --gutter: 16px;
-  --top-h: 0px; /* 데스크톱 위 메뉴 줄 높이 (폰은 0) */
+  --top-h: 0px;
   color-scheme: light;
 }
 
@@ -30,8 +37,8 @@
 
 @media (min-width: 960px) {
   :root {
-    --gutter: 40px;
-    --top-h: 56px;
+    --gutter: 24px;
+    --top-h: 72px;
   }
 }
 
@@ -108,8 +115,8 @@ button:disabled {
 }
 
 :focus-visible {
-  outline: 2px solid var(--ink);
-  outline-offset: 3px;
+  outline: 3px solid var(--focus);
+  outline-offset: 2px;
 }
 
 ::selection {

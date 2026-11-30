@@ -200,6 +200,11 @@ def delta(base: dict, target: dict) -> dict:
     DR = load_yaml("delta_rules.yaml")
     a, b = appearance(base, DR), appearance(target, DR)
     d = {k: round(b[k] - a[k], 3) for k in a}
+    # 해가 장애물 뒤로 넘어가 장면 전체가 그늘이면 폰 자동 노출이 그늘에 맞춰 밝힌다 → 밝기 변화는 기준 사진과 상관없이 이 값.
+    # (11/22 16:55 장미광장: 기준이 순광이라 계산으론 −1.4스톱이었지만 실제 지면은 더 밝았다.) 선택 항목, 없으면 예전처럼 차이로 계산
+    ss = DR.get("spot_shaded") or {}
+    if target["direction"].get("spot_shaded") and "ev_delta" in ss:
+        d["ev"] = float(ss["ev_delta"])
     key = (f"{base['light']['stage']}->{target['light']['stage']}|"
            f"{base['direction']['light_direction']}->{target['direction']['light_direction']}|"
            f"{base['direct_sun']['stage']}->{target['direct_sun']['stage']}")

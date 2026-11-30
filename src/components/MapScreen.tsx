@@ -7,6 +7,9 @@ import { MODE_TEXT, ViewSwitch } from './ViewSwitch';
 import { PARK_CENTER, spotTag } from '../data/spots';
 import styles from './MapScreen.module.css';
 
+// 이름표를 점 왼쪽에 붙일 곳: 오른쪽 이웃과 겹치거나(88마당↔한얼광장) 폰 화면 오른쪽 끝에서 잘리는 곳(테니스경기장)
+const LABEL_LEFT = new Set(['madang', 'tennis']);
+
 const esc = (s: string) => s.replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]!);
 
 // 실제 지도(OpenStreetMap) 위에 9경 번호 마커(VR이면 실외투어 장소는 번호 없는 작은 마커). 누르면 이름과 '만들기' 말풍선.
@@ -28,7 +31,11 @@ export function MapScreen({ spots, mode }: { spots: Spot[]; mode: Mode }) {
     for (const s of spots) {
       const icon = L.divIcon({
         className: '',
-        html: `<span class="${styles.pin}" data-ready="${ok(s)}"${s.no > 0 ? '' : ' data-extra="true"'}>${s.no > 0 ? s.no : ''}</span>`,
+        // 실외투어 장소는 작은 점 옆에 이름표를 늘 붙여 둔다(이름표를 눌러도 열린다)
+        html:
+          s.no > 0
+            ? `<span class="${styles.pin}" data-ready="${ok(s)}">${s.no}</span>`
+            : `<span class="${styles.extra}"${LABEL_LEFT.has(s.id) ? ' data-left="true"' : ''}><span class="${styles.pin}" data-ready="${ok(s)}" data-extra="true"></span><span class="${styles.label}">${esc(s.name)}</span></span>`,
         iconSize: [40, 40],
         iconAnchor: [20, 20],
         popupAnchor: [0, -18],

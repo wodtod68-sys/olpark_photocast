@@ -19,3 +19,6 @@ server/lab_data/
 server/.lab_secret
 # server/base_photos/ 는 커밋한다 (전송용 사본, GPS 제거됨 — 친구도 예측을 돌릴 수 있게)
 scripts/bin/
+
+# 사람들이 올린 사진(개인 자료, 커밋하지 않음)
+server/user_photos/

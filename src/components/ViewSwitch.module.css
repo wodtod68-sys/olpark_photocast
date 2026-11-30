@@ -22,8 +22,9 @@
 }
 
 .switch a[aria-current='page'] {
-  background: var(--ink);
-  color: var(--paper);
+  background: var(--paper);
+  color: var(--ink);
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.12);
 }
 
 @media (hover: hover) and (pointer: fine) {

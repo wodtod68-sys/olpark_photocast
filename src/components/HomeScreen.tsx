@@ -143,73 +143,76 @@ interface Props {
   onPickTime: (date: string, hour: number) => void;
 }
 
-// 모자이크 칸 크기: 첫 칸만 2×2로 크게. 사진이 모두 세로라 나머지는 세로 칸 (가로로 넓은 칸은 사진을 많이 자른다)
-const TILE = ['big', 'std', 'std', 'std', 'std', 'std', 'std', 'std', 'std'] as const;
-
 const BASE = import.meta.env.BASE_URL;
 
+// 버전 3 (DESIGN.md apple): 화면 하나 = 판 하나. 흰 판(첫 화면) → 검은 판(360° VR) → 연회색 판(9경) → 흰 판(오늘 날씨).
+// 판마다 가운데 큰 제목 + 한 줄 설명 + 파란 알약 버튼 두 개 + 큰 사진
 export function HomeScreen({ spots, onPickTime }: Props) {
   const hero = spots.find((s) => s.id === 'naholo');
   return (
     <main className={styles.page}>
-      <section className={styles.hero} aria-labelledby="hero-title">
+      <section className={styles.tile} aria-labelledby="hero-title">
+        <h1 id="hero-title" className={styles.h1}>
+          그날 그 시간의 올림픽공원
+        </h1>
+        <p className={styles.tagline}>9경과 날짜·시간을 고르면, 그때의 빛과 하늘을 입힌 풍경을 미리 보여 드려요.</p>
+        <div className={styles.ctas}>
+          <a href="#/image" className={styles.btn}>
+            예상 사진 만들기
+          </a>
+          <a href="#/image/list" className={styles.btnGhost}>
+            9경 둘러보기
+          </a>
+        </div>
         {hero?.photo && (
           <img
             className={styles.heroImg}
             src={`${BASE}${hero.photo.src}`}
             alt="몽촌토성 잔디 언덕에 홀로 선 나홀로나무"
-            style={{ objectPosition: '50% 58%' }}
+            style={{ objectPosition: '50% 60%' }}
           />
         )}
-        <div className={styles.heroText}>
-          <h1 id="hero-title" className={styles.h1}>
-            그날 그 시간의
-            <br />
-            올림픽공원
-          </h1>
-          <div className={styles.heroSide}>
-            <p className={styles.lead}>
-              9경 중 한 곳과 날짜·시간을 고르면, 그때의 해 높이·구름·미세먼지·계절을 입힌 예상 사진을 만들어 드려요.
-            </p>
-            <div className={styles.ctas}>
-              <a href="#/image" className={styles.cta}>
-                예상 사진 만들기
-              </a>
-              <a href="#/vr" className={`${styles.cta} ${styles.ctaGhost}`}>
-                360° VR로 둘러보기
-              </a>
-            </div>
-          </div>
-        </div>
       </section>
 
-      <TodayCard onPickTime={onPickTime} />
-
-      <section className={styles.spots} aria-labelledby="spots-title">
-        <div className={styles.spotsHead}>
-          <h2 id="spots-title" className={styles.h2}>
-            올림픽공원 9경
-          </h2>
-          <a href="#/image" className={styles.more}>
-            지도에서 보기
+      <section className={`${styles.tile} ${styles.dark}`} aria-labelledby="vr-title">
+        <h2 id="vr-title" className={styles.h2}>
+          360° VR
+        </h2>
+        <p className={styles.tagline}>그날의 하늘과 계절을 입힌 파노라마를 사방으로 둘러봐요.</p>
+        <div className={styles.ctas}>
+          <a href="#/vr" className={styles.btn}>
+            360° VR 만들기
+          </a>
+          <a href="#/vr/list" className={styles.linkOnDark}>
+            장소 16곳 보기 ›
           </a>
         </div>
-        <ul className={styles.mosaic}>
-          {spots.map((s, i) => (
-            <li key={s.id} className={styles.tile} data-size={TILE[i % TILE.length]}>
-              <a href={`#/spot/${s.id}`} className={styles.tileLink}>
-                <span className={styles.tileFrame}>
-                  <SpotThumb spot={s} className={styles.tileImg} />
+        <img className={styles.panoImg} src={`${BASE}pano/gate.jpg`} alt="세계평화의 문 360° 파노라마" />
+      </section>
+
+      <section className={`${styles.tile} ${styles.parchment}`} aria-labelledby="spots-title">
+        <h2 id="spots-title" className={styles.h2}>
+          올림픽공원 9경
+        </h2>
+        <p className={styles.tagline}>사진작가들이 꼽은 아홉 장면. 한 곳을 골라 그날의 모습을 만들어 보세요.</p>
+        <ul className={styles.cards}>
+          {spots.map((s) => (
+            <li key={s.id}>
+              <a href={`#/spot/${s.id}`} className={styles.card}>
+                <span className={styles.cardImgBox}>
+                  <SpotThumb spot={s} className={styles.cardImg} />
                 </span>
-                <span className={styles.tileName}>
-                  <span className={`num ${styles.tileNo}`}>{s.no}</span>
-                  {s.name}
-                </span>
+                <span className={styles.cardNo}>{s.no}경</span>
+                <span className={styles.cardName}>{s.name}</span>
               </a>
             </li>
           ))}
         </ul>
       </section>
+
+      <div className={styles.todayWrap}>
+        <TodayCard onPickTime={onPickTime} />
+      </div>
 
       <footer className={styles.footer}>
         사진: 1·2·3·4·5·7경 직접 촬영, 6·8·9경 한국관광재단(공공누리 제1유형) · 360° 원본: 한국체육산업개발 올림픽공원

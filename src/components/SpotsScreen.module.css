@@ -7,9 +7,9 @@
 }
 
 .title {
-  font-size: clamp(32px, 6vw, 56px);
-  font-weight: 800;
-  letter-spacing: -0.05em;
+  font-size: clamp(32px, 5vw, 48px);
+  font-weight: 600;
+  letter-spacing: -0.015em;
   line-height: 1.05;
 }
 
@@ -59,14 +59,14 @@
   width: 100%;
   aspect-ratio: 4 / 5;
   object-fit: cover;
-  border-radius: 4px;
+  border-radius: var(--r-lg);
   font-size: 15px;
   transition: transform 500ms var(--ease-out);
 }
 
 .thumbFrame {
   overflow: hidden;
-  border-radius: 4px;
+  border-radius: var(--r-lg);
 }
 
 .body {

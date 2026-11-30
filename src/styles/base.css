@@ -1,24 +1,31 @@
 :root {
-  /* 사진이 주인공: 따뜻한 종이색 바탕, 거의 검정 글씨, 색은 사진이 낸다. 강조색은 '추천 시간' 하나에만 */
-  --paper: #f4f2ed;
-  --paper-deep: #e9e6df;
-  --ink: #141412;
-  --ink-2: #57544e;
-  --ink-3: #8a867e;
-  --rule: #d9d5cc;
-  --accent: #d4541f; /* 해 질 녘 주황: 추천 시간·선택 표시만 */
+  /* 버전 3: DESIGN.md(awesome-design-md / apple) + apple.com/kr 실측.
+     흰·연회색(#f5f5f7)·거의 검정(#272729) 판이 번갈아 화면을 한 장씩 채우고, 색은 파랑 하나(버튼·링크) */
+  --paper: #ffffff;
+  --paper-deep: #f5f5f7; /* parchment */
+  --tile-dark: #272729;
+  --ink: #1d1d1f;
+  --ink-2: #6e6e73;
+  --ink-3: #86868b;
+  --rule: #e0e0e0;
+  --accent: #0066cc; /* 글자 링크 */
+  --accent-fill: #0071e3; /* 채운 버튼 (실측) */
+  --accent-on-dark: #2997ff;
+  --photo-shadow: rgba(0, 0, 0, 0.22) 3px 5px 30px 0; /* 시스템에 하나뿐인 그림자: 사진 아래만 */
+  --r-sm: 8px;
+  --r-md: 11px;
+  --r-lg: 18px;
 
-  /* 글꼴 하나(Pretendard). 예전 명조 제목은 걷어 내고 --serif도 같은 글꼴의 굵은 제목으로 */
-  --sans: 'Pretendard Variable', Pretendard, -apple-system, 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif;
+  /* SF Pro는 애플 기기에서만 있고 한글은 Apple SD Gothic Neo가 맡는다. 그 밖에는 Pretendard */
+  --sans: -apple-system, BlinkMacSystemFont, 'SF Pro Text', 'Apple SD Gothic Neo', 'Pretendard Variable', Pretendard, sans-serif;
   --serif: var(--sans);
-  --display-track: -0.035em;
+  --display-track: -0.015em;
 
-  /* 움직임 (Emil Kowalski 기준: 들어올 때 ease-out, UI는 300ms 안) */
   --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
   --ease-in-out: cubic-bezier(0.77, 0, 0.175, 1);
 
   --gutter: 16px;
-  --top-h: 0px; /* 데스크톱 위 메뉴 줄 높이 (폰은 0) */
+  --top-h: 0px;
   color-scheme: light;
 }
 
@@ -31,7 +38,7 @@
 @media (min-width: 960px) {
   :root {
     --gutter: 40px;
-    --top-h: 56px;
+    --top-h: 44px; /* global-nav 실측 */
   }
 }
 
@@ -51,9 +58,9 @@ body {
   background: var(--paper);
   color: var(--ink);
   font-family: var(--sans);
-  font-size: 15px;
-  line-height: 1.6;
-  letter-spacing: -0.01em;
+  font-size: 17px;
+  line-height: 1.47;
+  letter-spacing: -0.022em;
   word-break: keep-all;
   caret-color: var(--accent);
   -webkit-font-smoothing: antialiased;
@@ -63,7 +70,7 @@ body {
 h1,
 h2,
 h3 {
-  font-weight: 700;
+  font-weight: 600;
   letter-spacing: var(--display-track);
   text-wrap: balance;
 }
@@ -113,8 +120,8 @@ button:disabled {
 }
 
 ::selection {
-  background: var(--ink);
-  color: var(--paper);
+  background: #b3d7ff;
+  color: var(--ink);
 }
 
 html {

@@ -1,5 +1,5 @@
 import type { Mode, Spot } from '../data/types';
-import { spotTag } from '../data/spots';
+import { spotTag, vrPreview } from '../data/spots';
 import { pickHash } from '../route';
 import { SpotThumb } from './SpotThumb';
 import { MODE_TEXT, ViewSwitch } from './ViewSwitch';
@@ -24,7 +24,13 @@ export function SpotsScreen({ spots, mode, pending }: { spots: Spot[]; mode: Mod
             <a href={pickHash(mode, s.id)} className={styles.card} data-ready={ok(s) || undefined}>
               <span className={styles.thumbFrame}>
               {mode === 'vr' ? (
-                <img className={styles.thumb} src={`${import.meta.env.BASE_URL}${s.pano.view}`} alt="" loading="lazy" />
+                <img
+                  className={styles.thumb}
+                  src={`${import.meta.env.BASE_URL}${vrPreview(s).src}`}
+                  style={{ objectPosition: vrPreview(s).position }}
+                  alt=""
+                  loading="lazy"
+                />
               ) : (
                 <SpotThumb spot={s} className={styles.thumb} />
               )}
@@ -41,7 +47,7 @@ export function SpotsScreen({ spots, mode, pending }: { spots: Spot[]; mode: Mod
       </ul>
       <p className={styles.credit}>
         {mode === 'vr'
-          ? '360° 원본: 한국체육산업개발 올림픽공원 사이버 투어 (사용 허락)'
+          ? '사진: 9경은 직접 촬영·한국관광재단(공공누리 제1유형), 평화의 광장·소마미술관·벨로드롬은 Wikimedia Commons(각 라이선스), 나머지는 한국체육산업개발 사이버 투어 360° 원본(사용 허락)'
           : '사진 출처: 6·8·9경 한국관광재단 · 공공누리 제1유형, 나머지는 직접 촬영'}
       </p>
     </main>

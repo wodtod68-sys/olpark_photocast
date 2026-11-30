@@ -105,21 +105,41 @@ export const SPOTS: Spot[] = [
 ];
 
 // 9경이 아닌 실외투어 장소 (no = 0). 기준 사진이 없어 이미지 만들기는 안 되고 360° VR만 된다
-const place = (id: string, name: string, description: string, latlng: [number, number]): Spot => ({
-  id, no: 0, name, description, latlng, ready: false, pano: { src: `pano/${id}.jpg`, view: `pano/${id}_view.jpg` },
+const place = (
+  id: string,
+  name: string,
+  description: string,
+  latlng: [number, number],
+  photo?: Spot['photo'],
+): Spot => ({
+  id, no: 0, name, description, latlng, ready: false, photo, pano: { src: `pano/${id}.jpg`, view: `pano/${id}_view.jpg` },
+});
+
+// 9경이 아닌 곳의 대표 사진: 위키미디어 공용(자유 이용 허락). 없는 곳은 360°에서 한 방향을 잘라 쓴다
+const commons = (file: string, who: string, lic: string, position = '50% 50%') => ({
+  src: `images/vr/${file}`,
+  position,
+  credit: `Wikimedia Commons · ${who} · ${lic}`,
 });
 
 export const VR_PLACES: Spot[] = [
-  place('peace', '평화의 광장', '세계평화의 문 앞으로 펼쳐진 넓은 돌 광장. 문과 그 뒤 빌딩 숲이 한눈에 들어온다.', [37.5189, 127.1181]),
-  place('soma', '소마미술관', '미술관 앞 잔디밭과 조각들, 어린 나무가 줄지어 선 산책길.', [37.5163, 127.1167]),
+  place('peace', '평화의 광장', '세계평화의 문 앞으로 펼쳐진 넓은 돌 광장. 만국기와 분수가 광장을 둘러싼다.', [37.5189, 127.1181],
+    commons('peace.jpg', 'nagyman', 'CC BY-SA 2.0', '50% 60%')),
+  place('soma', '소마미술관', '미술관 앞 잔디밭과 조각들, 어린 나무가 줄지어 선 산책길.', [37.5163, 127.1167],
+    commons('soma.jpg', '주전자', '퍼블릭 도메인')),
   place('symbol', '상징가로', '둥근 유리 건물과 분수, 흰 돌기둥이 늘어선 공원 동쪽의 길.', [37.517, 127.125]),
   place('hanul', '한얼광장', 'KSPO DOME 앞 넓은 광장과 붉은 초승달 모양 조형물.', [37.5185, 127.1268]),
   place('madang', '88마당', '나무로 둘러싸인 넓은 잔디마당. 멀리 롯데월드타워가 보인다.', [37.51878, 127.12476]),
-  place('velodrome', '벨로드롬', '지붕 덮인 관람석과 조명탑이 둘러싼 경기장 안 인조잔디 운동장.', [37.5157, 127.1213]),
+  place('velodrome', '벨로드롬', '지붕 덮인 관람석과 조명탑이 둘러싼 경기장 안 인조잔디 운동장.', [37.5157, 127.1213],
+    commons('velodrome.jpg', '주전자', 'CC BY-SA 3.0')),
   place('tennis', '올림픽테니스경기장', '초록 관람석이 둘러싼 센터 코트. 경기장 너머로 아파트가 보인다.', [37.5148, 127.1277]),
 ];
 
 export const ALL_PLACES: Spot[] = [...SPOTS, ...VR_PLACES];
+
+// VR 미리보기 사진: 실제 사진이 있으면 그것, 없으면 360°에서 한 방향을 잘라 낸 것
+export const vrPreview = (s: Spot) =>
+  s.photo ?? { src: s.pano.view, position: '50% 50%', credit: '360° 원본: 한국체육산업개발 사이버 투어' };
 
 // 목록·지도 꼬리표: 9경은 'N경', 나머지는 '실외투어'
 export const spotTag = (s: Spot) => (s.no > 0 ? `${s.no}경` : '실외투어');

@@ -1,5 +1,5 @@
 import type { Mode, Spot } from '../data/types';
-import { spotTag } from '../data/spots';
+import { spotTag, vrPreview } from '../data/spots';
 import { browseHash, pickHash, resultHash } from '../route';
 import { MODE_TEXT } from './ViewSwitch';
 import { SpotThumb } from './SpotThumb';
@@ -27,9 +27,14 @@ export function PickScreen({ spot, mode, back, today, date, hour, onChange }: Pr
         <figure className={styles.figure}>
           {mode === 'vr' ? (
             <>
-              <img className={`${styles.photo} ${styles.pano}`} src={`${import.meta.env.BASE_URL}${spot.pano.view}`} alt="" />
-              <span className={styles.panoBadge}>360° 사진의 한 방향 · 만들면 사방을 둘러볼 수 있어요</span>
-              <figcaption className={styles.credit}>360° 원본: 한국체육산업개발 사이버 투어</figcaption>
+              <img
+                className={`${styles.photo} ${styles.pano}`}
+                src={`${import.meta.env.BASE_URL}${vrPreview(spot).src}`}
+                style={{ objectPosition: vrPreview(spot).position }}
+                alt=""
+              />
+              <span className={styles.panoBadge}>만들면 360°로 사방을 둘러볼 수 있어요</span>
+              <figcaption className={styles.credit}>사진: {vrPreview(spot).credit}</figcaption>
             </>
           ) : (
             <>

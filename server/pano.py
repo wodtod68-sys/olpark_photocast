@@ -84,23 +84,37 @@ def pano_spot(spot_id: str) -> dict:
     return sp
 
 
-def compose(spot_id: str, dt_text: str, texts: dict[str, str]) -> dict:
+def compose(spot_id: str, dt_text: str, texts: dict[str, str], overrides: dict | None = None) -> dict:
     """모델 v1 상태표 → 프롬프트 → 360° 문장으로 손질. 반환: prompt, summary_ko, ref, target, spot."""
+    core.check_overrides(overrides)       # 실험용 조건 덮어쓰기(실험실과 같은 형식). 서비스는 None
     parsed = core.validate(texts)
     token = core.set_config_override({core.CONFIG_FILE[k]: v for k, v in parsed.items()})
     try:
         sp = pano_spot(spot_id)
-        c = core.compose(sp, core.parse_dt(dt_text), None)
+        c = core.compose(sp, core.parse_dt(dt_text), overrides or None)
         c["summary_ko"] = core.summary_ko(c["target"])
     finally:
         core.reset_config_override(token)
     t = c["target"]
     elev, az = t["light"]["elev"], t["direction"]["azim"]
-    if elev > 0:
-        sun = (f"Sun: about {elev:.0f} degrees above the horizon, toward compass azimuth {az:.0f}° "
-               f"(the center of this panorama faces compass azimuth {sp['camera_bearing_deg']:.0f}°). "
-               f"Move the bright sun glow in the sky to that height; "
-               f"all shadows point away from it, consistently all around the panorama.")
+    # 2026-11-30 검증(실제 사진 17장): "Move the bright sun glow" 문장이면 맑은 날에도 하늘 전체가 옅고 누렇게 바랬다
+    # (실제 11월 오후 하늘은 진한 파랑). 해는 작게, 나머지 하늘은 그대로 파랗게. 해가 장애물 뒤면 그늘 문장(사진 모델과 같은 판단)
+    where = (f"toward compass azimuth {az:.0f}° "
+             f"(the center of this panorama faces compass azimuth {sp['camera_bearing_deg']:.0f}°)")
+    clear = t["sky"] in ("clear", "partly")
+    if elev > 0 and t["direction"].get("spot_shaded"):
+        sun = (f"Sun: about {elev:.0f} degrees above the horizon, {where}, but already hidden behind the distant trees "
+               f"and buildings in that direction: no direct sunlight and no golden light anywhere, the ground in soft, "
+               f"even shade with no long shadows; the phone camera exposes for the shade, so the ground stays about as "
+               f"bright as in the original."
+               + (" Keep the sky clear blue; only the sky just above the horizon in the sun's direction is a little paler."
+                  if clear else ""))
+    elif elev > 0:
+        sun = (f"Sun: about {elev:.0f} degrees above the horizon, {where}. "
+               + ("Put a small, bright sun at that position with only a narrow glow around it; the rest of the sky stays "
+                  "a clear, deep blue, not washed out, hazy or yellowish. " if clear else
+                  "Make the sunlight come from that direction. ")
+               + "All shadows point away from it, consistently all around the panorama.")
     else:
         sun = f"Sun: below the horizon ({elev:.0f}°); no direct sunlight and no shadows anywhere in the panorama."
     lines = []

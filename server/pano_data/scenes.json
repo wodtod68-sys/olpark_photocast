@@ -23,8 +23,8 @@
  "gyeong4": {
   "name": "조각공원(4경)",
   "spot": "gyeong4",
-  "heading": 45,
-  "how": "롯데월드타워 방위로 계산",
+  "heading": 63,
+  "how": "롯데월드타워 방위로 계산(2026-11-30 다시 잼: 파노라마에서 타워 -170°, 4경 좌표에서 타워 253°)",
   "base_datetime": "2025-10-08 14:00",
   "subjects": "the tall concrete gate-like sculpture with its rusted metal top, the other sculptures on the lawn, the museum building, the apartment buildings and the tall tower in the background, ",
   "subjects_short": "the sculpture",
@@ -86,8 +86,8 @@
  "gate": {
   "name": "세계평화의문",
   "spot": "gate",
-  "heading": 33,
-  "how": "롯데월드타워 방위로 계산",
+  "heading": 67,
+  "how": "롯데월드타워 방위로 계산(2026-11-30 다시 잼: 파노라마에서 타워 +171°, 1_1 서쪽 문 밖(37.5177,127.1130)에서 타워 238°)",
   "base_datetime": "2025-10-08 14:00",
   "subjects": "the World Peace Gate (two massive white pillars holding up a wide wing-shaped roof whose underside is painted in red, blue and other colors), the round stone monument with its low chain fence in the foreground, the two low round concrete lamp stands on the plaza, the row of short white posts along the lawn, the high-rise office buildings, the apartments and the tall tower in the distance, ",
   "subjects_short": "the World Peace Gate",
@@ -132,8 +132,8 @@
  "moat": {
   "name": "몽촌해자",
   "spot": "moat",
-  "heading": 259,
-  "how": "롯데월드타워 방위로 계산",
+  "heading": 244,
+  "how": "롯데월드타워 방위로 계산(2026-11-30 다시 잼: 파노라마에서 타워 -7°, 3경 사진 좌표(나침반 사진에서도 타워 235°)에서 타워 236°)",
   "base_datetime": "2025-10-08 14:00",
   "subjects": "the moat pond with its reflections and reeds, the grassy earthen slopes around it, the trees, the white high-rise hotel, the apartments, the tall tower and the city skyline in the distance, ",
   "subjects_short": "the moat pond and the slopes",
@@ -154,8 +154,8 @@
  "toseong": {
   "name": "몽촌토성",
   "spot": "toseong",
-  "heading": 321,
-  "how": "롯데월드타워 방위로 계산",
+  "heading": 309,
+  "how": "롯데월드타워 방위로 계산(2026-11-30 다시 잼: 파노라마에서 타워 -74°, 5경 사진 좌표에서 타워 235°)",
   "base_datetime": "2025-10-08 14:00",
   "subjects": "the large grassy earthen mound of the fortress wall, the trees on top of it and around it, the paths and the wooden fence, the white monument on the right, the distant buildings and the tall tower, ",
   "subjects_short": "the grassy fortress mound",

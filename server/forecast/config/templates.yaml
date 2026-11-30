@@ -105,7 +105,7 @@ consequences:
     left: "to the left"
     right: "to the right"
   patchy: "shadows are softer and patchy as clouds pass over the sun"
-  spot_shaded: "the sun has already dropped behind distant trees and buildings, so the whole scene is in soft, even shade: no direct sunlight, no golden light on the ground or on the trees, and no long shadows"
+  spot_shaded: "the sun has already dropped behind distant trees and buildings, so the whole scene is in soft, even shade: no direct sunlight, no golden light on the ground or on the trees, and no long shadows; the phone camera exposes for the shade, so the ground stays about as bright as in the original instead of turning dark"  # 11/22 16:58 들꽃마루: 그늘 문장만으로 실제보다 많이 어두워짐(지면 L 28→21.5, 실제 42)
 
 # ---------------- 5) 노출 변화 (delta_rules.yaml 수치 → 문장) ----------------
 exposure:
@@ -123,7 +123,7 @@ exposure:
     - [1.5, "lower contrast", "higher contrast"]
     - [99, "much lower contrast", "much higher contrast"]
   saturation:
-    - [0.25, "similar color saturation", "similar color saturation"]
+    - [0.7, "similar color saturation", "similar color saturation"]   # 0.25→0.7: 11/29 맑은 오후 실측 채도는 기준 이하인데 'more saturated'가 붙었다
     - [1.5, "less saturated colors", "more saturated colors"]
     - [99, "much less saturated, muted colors", "much more saturated colors"]
   warmth:      # 음수 = 차가워짐, 양수 = 따뜻해짐 (앞쪽이 차가움, 뒤쪽이 따뜻함)

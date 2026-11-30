@@ -40,7 +40,7 @@ KST = ZoneInfo("Asia/Seoul")
 MAX_DAYS_AHEAD = 8          # 화면은 오늘~7일 뒤만 고를 수 있다
 DT_RE = re.compile(r"^\d{4}-\d{2}-\d{2}T\d{2}:00$")
 
-app = FastAPI(title="Olpark Photocast AI forecast")
+app = FastAPI(title="Olpark 9gyeong AI forecast")
 app.add_middleware(CORSMiddleware, allow_origins=["http://localhost:5173", "http://127.0.0.1:5173"],
                    allow_methods=["GET", "POST", "PUT"], allow_headers=["*"], allow_credentials=True)
 app.include_router(lab_router)

@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { getToday } from '../data/api';
 import type { Spot, TodayHour, TodayWeather } from '../data/types';
 import { ALL_PLACES, vrPreview } from '../data/spots';
+import { PEOPLE } from '../data/people';
 import styles from './HomeScreen.module.css';
 
 const WEEKDAYS = ['일', '월', '화', '수', '목', '금', '토'];
@@ -145,18 +146,19 @@ interface Props {
 
 const BASE = import.meta.env.BASE_URL;
 
-type Filter = 'all' | 'nine' | 'extra';
+type Filter = 'all' | 'nine' | 'extra' | 'people';
 const FILTERS: { id: Filter; label: string }[] = [
   { id: 'all', label: '전체' },
   { id: 'nine', label: '9경 · 예상 사진' },
   { id: 'extra', label: '실외투어 · 360° VR' },
+  { id: 'people', label: '사람들이 찍은 사진' },
 ];
 
 // 버전 4 (DESIGN.md pinterest): 크림색 첫 띠(큰 제목 + 빨간 버튼) → 고르기 칩 → 사진 벽(masonry).
 // 사진은 원래 비율 그대로 칸을 채우고(세로 9경, 가로 실외 사진이 섞여 벽이 엇갈린다), 이름은 사진 아래 한 줄
 export function HomeScreen({ onPickTime }: Props) {
   const [filter, setFilter] = useState<Filter>('all');
-  const pins = ALL_PLACES.filter((s) => filter === 'all' || (filter === 'nine' ? s.no > 0 : s.no === 0));
+  const pins = filter === 'people' ? [] : ALL_PLACES.filter((s) => filter === 'all' || (filter === 'nine' ? s.no > 0 : s.no === 0));
   return (
     <main className={styles.page}>
       <section className={styles.hero} aria-labelledby="hero-title">
@@ -189,28 +191,59 @@ export function HomeScreen({ onPickTime }: Props) {
         ))}
       </div>
 
-      <ul className={styles.wall}>
-        {pins.map((s, i) => {
-          const pv = vrPreview(s);
-          return (
-            <li key={s.id} className={styles.pin} style={{ animationDelay: `${Math.min(i, 12) * 40}ms` }}>
-              <a href={s.no > 0 ? `#/spot/${s.id}` : `#/vr/${s.id}`} className={styles.pinLink}>
-                <span className={styles.pinImgBox}>
-                  <img
-                    className={styles.pinImg}
-                    src={`${BASE}${pv.src}`}
-                    alt=""
-                    loading="lazy"
-                    style={{ objectPosition: pv.position }}
-                  />
-                  <span className={styles.pill}>{s.no > 0 ? `${s.no}경` : '360°'}</span>
-                </span>
-                <span className={styles.pinName}>{s.name}</span>
-              </a>
-            </li>
-          );
-        })}
-      </ul>
+      {filter === 'people' ? (
+        <>
+          <p className={styles.peopleLead}>사람들이 공원에서 찍어 자유 이용으로 공개한 사진이에요. 누르면 원본으로 가요.</p>
+          <ul className={styles.wall}>
+            {PEOPLE.map((p, i) => (
+              <li key={p.file} className={styles.pin} style={{ animationDelay: `${Math.min(i, 12) * 40}ms` }}>
+                <a href={p.page} target="_blank" rel="noreferrer" className={styles.pinLink}>
+                  <span className={styles.pinImgBox}>
+                    <img className={styles.pinImg} src={`${BASE}${p.src}`} alt={p.alt} loading="lazy" width={p.w} height={p.h} />
+                  </span>
+                  <span className={styles.pinCredit}>
+                    {p.author} · {p.license}
+                    {p.date && ` · ${p.date.slice(0, 4)}`}
+                  </span>
+                </a>
+              </li>
+            ))}
+          </ul>
+          <div className={styles.ctas}>
+            <a
+              className={styles.btnSecondary}
+              href="https://www.instagram.com/explore/tags/%EC%98%AC%EB%A6%BC%ED%94%BD%EA%B3%B5%EC%9B%90/"
+              target="_blank"
+              rel="noreferrer"
+            >
+              인스타그램에서 #올림픽공원 실시간 사진 보기
+            </a>
+          </div>
+        </>
+      ) : (
+        <ul className={styles.wall}>
+          {pins.map((s, i) => {
+            const pv = vrPreview(s);
+            return (
+              <li key={s.id} className={styles.pin} style={{ animationDelay: `${Math.min(i, 12) * 40}ms` }}>
+                <a href={s.no > 0 ? `#/spot/${s.id}` : `#/vr/${s.id}`} className={styles.pinLink}>
+                  <span className={styles.pinImgBox}>
+                    <img
+                      className={styles.pinImg}
+                      src={`${BASE}${pv.src}`}
+                      alt=""
+                      loading="lazy"
+                      style={{ objectPosition: pv.position }}
+                    />
+                    <span className={styles.pill}>{s.no > 0 ? `${s.no}경` : '360°'}</span>
+                  </span>
+                  <span className={styles.pinName}>{s.name}</span>
+                </a>
+              </li>
+            );
+          })}
+        </ul>
+      )}
 
       <TodayCard onPickTime={onPickTime} />
 

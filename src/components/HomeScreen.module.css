@@ -175,6 +175,22 @@
   color: var(--ink-soft);
 }
 
+/* 사람들이 찍은 사진: 이름 대신 작가·라이선스 한 줄 */
+.pinCredit {
+  display: block;
+  margin-top: 6px;
+  padding: 0 4px;
+  font-size: 12px;
+  color: var(--ink-2);
+}
+
+.peopleLead {
+  margin: 0 var(--gutter) 16px;
+  font-size: 14px;
+  color: var(--ink-2);
+  text-align: center;
+}
+
 @media (hover: hover) and (pointer: fine) {
   .pinLink:hover .pinImg {
     filter: brightness(0.85);

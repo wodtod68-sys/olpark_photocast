@@ -1,6 +1,6 @@
 """사람들이 찍은 사진 올리기 (공개 API) + 검토(실험실 로그인 필요).
 
-POST /api/photos                  사진 1장 + 장소·찍은 날짜/시각·설명·별명·동의 → 검토 대기(pending)
+POST /api/photos                  사진 1장 + 장소·찍은 날짜/시각·설명·별명·동의 → 바로 게시(approved)
 GET  /api/photos                  검토를 통과한(approved) 사진 목록 (최근 순)
 GET  /api/photos/file/<name>      사진 파일 (원본 대신 줄인 사본)
 GET  /api/lab/user-photos         검토할 사진 목록 (실험실 로그인)
@@ -8,7 +8,8 @@ POST /api/lab/user-photos/<id>    {"status": "approved" | "rejected"} (실험실
 
 - 사진은 긴 변 2048(보기용)·900(목록용)으로 줄여 저장하고 메타데이터는 모두 지운다(GPS 포함).
   찍은 시각은 입력값 > EXIF 순서로 DB에만 남긴다.
-- 공개 화면에 바로 뜨지 않는다. 검토 통과 후에만 GET /api/photos에 나온다 (PHOTO_AUTO_APPROVE=1이면 바로 통과).
+- 올리면 바로 사진 벽에 뜬다(2026-11-30 결정). 문제 있는 사진은 검토 화면(실험실 로그인)에서 '거절'하면 내려간다.
+  다시 '검토 후 게시'로 돌리려면 server/.env에 PHOTO_REVIEW=1.
 - 한 사람(IP 해시)당 하루 10장.
 - consent_research=1 이고 장소·시각이 있는 사진은 실험실 '실제 사진 비교'(모델 검증) 자료로 쓸 수 있다.
 """
@@ -123,7 +124,7 @@ async def upload(request: Request, file: UploadFile = File(...), spot: str = For
         raise HTTPException(413, "25MB 이하 사진만 올릴 수 있어요")
     saved = await run_in_threadpool(_save, raw)
     when, src = (taken_at, "manual") if taken_at else ((saved["exif_taken"], "exif") if saved["exif_taken"] else (None, "none"))
-    status = "approved" if env_key("PHOTO_AUTO_APPROVE") == "1" else "pending"
+    status = "pending" if env_key("PHOTO_REVIEW") == "1" else "approved"
     pid = db.ex("INSERT INTO user_photos(file, thumb, w, h, spot, taken_at, taken_src, caption, nickname, consent_display,"
                 " consent_research, status, ip_hash, created_at) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?)",
                 (saved["file"], saved["thumb"], saved["w"], saved["h"], spot, when, src, caption, nickname, 1,

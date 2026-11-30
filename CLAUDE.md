@@ -64,9 +64,9 @@ VR만 되는 실외투어 장소(`VR_PLACES`, no=0): `peace` 평화의 광장 ·
   2경·7경은 사진이 흐린데 Open-Meteo 기록은 맑음이라 yaml에 `base_assumed`(흐림)를 넣었다. 버드나무·갈대·억새는 phenology.yaml에 추가.
 
 ## 공개 API (프론트가 쓰는 것)
-`POST /api/photos` 사람들이 찍은 사진 올리기(사진·장소·찍은 시각·설명·별명·동의 2개) → 검토 대기. `GET /api/photos` 게시된 사진.
+`POST /api/photos` 사람들이 찍은 사진 올리기(사진·장소·찍은 시각·설명·별명·동의 2개) → 바로 게시. `GET /api/photos` 게시된 사진.
 - server/photos.py, 표 user_photos(lab.db), 파일 server/user_photos/(git 제외). 메타데이터·GPS는 지우고 시각만 DB에. IP당 하루 10장.
-- 검토: 실험실 로그인 후 `GET/POST /api/lab/user-photos`(화면은 design-v4의 `#/photos-review`). PHOTO_AUTO_APPROVE=1이면 바로 게시.
+- 검토: 실험실 로그인 후 `GET/POST /api/lab/user-photos`(화면은 design-v4의 `#/photos-review`). 올리면 바로 게시, 문제 사진은 검토 화면에서 '거절'로 내림. PHOTO_REVIEW=1이면 검토 후 게시.
 - consent_research=1 + 장소·시각이 있으면 실험실 '실제 사진 비교'(모델 검증) 자료로 쓸 수 있다.
 
 `GET /api/today` → 오늘(21시 이후면 내일) `{score, grade, best{hour,reasons}, sun{sunrise,sunset,golden_start,blue_end}, hours[]}` (무료, 첫 호출 ~5초)

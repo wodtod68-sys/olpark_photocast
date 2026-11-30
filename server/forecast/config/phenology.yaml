@@ -128,7 +128,7 @@ species:
       - {start: "10-28", name: late,        ko: 시든 꽃,    desc: "rose bushes with sparse faded flowers and yellowing leaves"}
       - {start: "11-15", name: winter_wrap, ko: 짚 보온,    desc: "low rose bushes wrapped and covered in straw for winter, no leaves or flowers"}
   # 수종을 특정하기 어려운 일반 낙엽 활엽수(느티나무·참나무 등 공원 숲)
-  # 2026-11-22 실측(4경 주변): 단풍 후반·낙엽
+  # 2026-11-22 실측(4경 주변): 단풍 후반·낙엽, 11-29 실측(4·9경 배경): 대부분 앙상
   deciduous:
     name_en: deciduous trees
     name_ko: 활엽수
@@ -140,7 +140,7 @@ species:
       - {start: "10-15", name: turning,     ko: 물드는 중,  desc: "foliage turning yellow, orange and brown"}
       - {start: "10-30", name: peak,        ko: 단풍 절정,  desc: "full autumn foliage in yellow, orange and russet"}
       - {start: "11-15", name: late_fall,   ko: 단풍 후반·낙엽, desc: "late autumn foliage with about half the leaves fallen and many fallen leaves on the ground"}
-      - {start: "12-01", name: bare,        ko: 앙상함,     desc: "bare grey-brown branches"}
+      - {start: "11-27", name: bare,        ko: 앙상함,     desc: "bare grey-brown branches"}   # 2026-11-29 4·9경 실측: 대부분 앙상
   # 수양버들(3경 몽촌해자 물가): 잎이 일찍 나고 늦게 진다. 2026-11-29 사진: 아직 노란빛 초록
   willow:
     name_en: weeping willow

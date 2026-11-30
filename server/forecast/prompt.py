@@ -185,7 +185,10 @@ def block_sky_air(T, b, t, tgt_dt) -> str:
     st = t["sky"]
     if st in ("clear", "partly") and t["light"]["stage"] == "L2":
         sky = T["sky"]["golden"]
-    elif st == "clear" and t["direction"]["forward"] > fs and t["light"]["elev"] < 50:
+    elif (st == "clear" and t["direction"]["forward"] > fs and t["light"]["elev"] < 50
+          and not (b["sky"] == "clear" and b["direction"]["forward"] > fs and t["haze"]["level"] <= b["haze"]["level"])):
+        # 원본도 맑은 하늘에 해 쪽을 보고 있었고 공기가 더 탁해지지 않으면 '더 옅고 뿌옇게'는 바뀌는 게 아니다.
+        # (2026-11-29 4경 실제 사진 비교: 이 문장 때문에 진한 파란 하늘이 회색으로 바랬다)
         sky = T["sky"]["clear_toward_sun"]
     else:
         sky = T["sky"][st]

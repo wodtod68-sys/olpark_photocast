@@ -43,6 +43,7 @@
 
 html {
   -webkit-text-size-adjust: 100%;
+  overflow-x: clip; /* 무엇이 삐져나와도 화면이 옆으로 밀리지 않게 */
 }
 
 body {

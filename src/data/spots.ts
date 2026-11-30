@@ -17,7 +17,7 @@ export const SPOTS: Spot[] = [
     photo: { src: 'images/gate.jpg', position: '50% 55%', credit: '직접 촬영 (2026-11-29)' },
     latlng: [37.518611, 127.116389],
     ready: true,
-    pano: { src: 'pano/gate.jpg' },
+    pano: { src: 'pano/gate.jpg', view: 'pano/gate_view.jpg' },
   },
   {
     id: 'thumb',
@@ -27,7 +27,7 @@ export const SPOTS: Spot[] = [
     photo: { src: 'images/thumb.jpg', position: '50% 50%', credit: '직접 촬영 (2026-11-29)' },
     latlng: [37.517222, 127.129444],
     ready: true,
-    pano: { src: 'pano/thumb.jpg', note: '만남의 광장에서 엄지손가락 쪽을 보고 찍은 360°예요' },
+    pano: { src: 'pano/thumb.jpg', view: 'pano/thumb_view.jpg', note: '만남의 광장에서 엄지손가락 쪽을 보고 찍은 360°예요' },
   },
   {
     id: 'moat',
@@ -37,7 +37,7 @@ export const SPOTS: Spot[] = [
     photo: { src: 'images/moat.jpg', position: '50% 55%', credit: '직접 촬영 (2026-11-29)' },
     latlng: [37.520556, 127.117778],
     ready: true,
-    pano: { src: 'pano/moat.jpg' },
+    pano: { src: 'pano/moat.jpg', view: 'pano/moat_view.jpg' },
   },
   {
     // 공식 4경은 '대화(조각)'. 지금 기준 사진의 조형물(콘크리트 기둥+녹슨 철판)이 그것과 같은지 현장 확인 필요
@@ -48,7 +48,7 @@ export const SPOTS: Spot[] = [
     photo: { src: 'images/gyeong4.jpg', position: '50% 45%', credit: '직접 촬영 (2026-11-22)' },
     latlng: [37.516667, 127.12],
     ready: true,
-    pano: { src: 'pano/gyeong4.jpg' },
+    pano: { src: 'pano/gyeong4.jpg', view: 'pano/gyeong4_view.jpg' },
   },
   {
     id: 'toseong',
@@ -58,7 +58,7 @@ export const SPOTS: Spot[] = [
     photo: { src: 'images/toseong.jpg', position: '50% 50%', credit: '직접 촬영 (2026-11-29)' },
     latlng: [37.521389, 127.118611],
     ready: true,
-    pano: { src: 'pano/toseong.jpg' },
+    pano: { src: 'pano/toseong.jpg', view: 'pano/toseong_view.jpg' },
   },
   {
     id: 'naholo',
@@ -69,7 +69,7 @@ export const SPOTS: Spot[] = [
     photo: { src: 'images/naholo.jpg', position: '50% 62%', credit: KTO },
     latlng: [37.52274, 127.12038],
     ready: true,
-    pano: { src: 'pano/naholo.jpg' },
+    pano: { src: 'pano/naholo.jpg', view: 'pano/naholo_view.jpg' },
   },
   {
     id: 'lake',
@@ -79,7 +79,7 @@ export const SPOTS: Spot[] = [
     photo: { src: 'images/lake.jpg', position: '50% 55%', credit: '직접 촬영 (2026-11-29)' },
     latlng: [37.521667, 127.124722],
     ready: true,
-    pano: { src: 'pano/lake.jpg' },
+    pano: { src: 'pano/lake.jpg', view: 'pano/lake_view.jpg' },
   },
   {
     id: 'wild',
@@ -89,7 +89,7 @@ export const SPOTS: Spot[] = [
     photo: { src: 'images/wild.jpg', position: '50% 38%', credit: KTO },
     latlng: [37.513056, 127.126111],
     ready: true,
-    pano: { src: 'pano/wild.jpg' },
+    pano: { src: 'pano/wild.jpg', view: 'pano/wild_view.jpg' },
   },
   {
     id: 'rose',
@@ -100,13 +100,13 @@ export const SPOTS: Spot[] = [
     photo: { src: 'images/rose.jpg', position: '50% 45%', credit: KTO },
     latlng: [37.5129, 127.1276],
     ready: true,
-    pano: { src: 'pano/rose.jpg' },
+    pano: { src: 'pano/rose.jpg', view: 'pano/rose_view.jpg' },
   },
 ];
 
 // 9경이 아닌 실외투어 장소 (no = 0). 기준 사진이 없어 이미지 만들기는 안 되고 360° VR만 된다
 const place = (id: string, name: string, description: string, latlng: [number, number]): Spot => ({
-  id, no: 0, name, description, latlng, ready: false, pano: { src: `pano/${id}.jpg` },
+  id, no: 0, name, description, latlng, ready: false, pano: { src: `pano/${id}.jpg`, view: `pano/${id}_view.jpg` },
 });
 
 export const VR_PLACES: Spot[] = [

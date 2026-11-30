@@ -14,7 +14,8 @@ export interface Spot {
   ready: boolean;
   // 360° VR 원본(한국체육산업개발 사이버 투어) 미리보기, public/ 기준. 9경 모두 있다.
   // panoNote: 9경 자리와 360° 촬영 자리가 다를 때 안내(예: '근처 장면')
-  pano: { src: string; note?: string };
+  // view = 360° 원본에서 한 방향만 원근으로 잘라 낸 세로 미리보기(scripts/make_pano_views.py). 목록·날짜 화면용
+  pano: { src: string; view: string; note?: string };
 }
 
 // 만들기 종류: 사진 한 장(이미지) / 360° 파노라마(VR)

@@ -143,8 +143,8 @@ interface Props {
   onPickTime: (date: string, hour: number) => void;
 }
 
-// 모자이크 칸 크기: 첫 칸만 크게, 나머지는 줄마다 리듬을 바꾼다 (같은 크기 카드 줄 X)
-const TILE = ['big', 'tall', 'wide', 'wide', 'std', 'std', 'std', 'wide', 'wide'] as const;
+// 모자이크 칸 크기: 첫 칸만 2×2로 크게. 사진이 모두 세로라 나머지는 세로 칸 (가로로 넓은 칸은 사진을 많이 자른다)
+const TILE = ['big', 'std', 'std', 'std', 'std', 'std', 'std', 'std', 'std'] as const;
 
 const BASE = import.meta.env.BASE_URL;
 

@@ -24,7 +24,7 @@ export function SpotsScreen({ spots, mode, pending }: { spots: Spot[]; mode: Mod
             <a href={pickHash(mode, s.id)} className={styles.card} data-ready={ok(s) || undefined}>
               <span className={styles.thumbFrame}>
               {mode === 'vr' ? (
-                <img className={styles.thumb} src={`${import.meta.env.BASE_URL}${s.pano.src}`} alt="" loading="lazy" />
+                <img className={styles.thumb} src={`${import.meta.env.BASE_URL}${s.pano.view}`} alt="" loading="lazy" />
               ) : (
                 <SpotThumb spot={s} className={styles.thumb} />
               )}

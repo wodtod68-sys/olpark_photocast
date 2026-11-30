@@ -7,6 +7,7 @@
 .hero {
   display: flex;
   flex-direction: column;
+  overflow: hidden; /* 등장 때 1.03배로 시작하는 사진이 화면 밖으로 나가지 않게 */
   min-height: calc(100svh - 52px - 60px - env(safe-area-inset-bottom));
 }
 
@@ -312,7 +313,7 @@
   }
 }
 
-/* ── 9경 모자이크: 칸 크기를 줄마다 바꾼다 ── */
+/* ── 9경 모자이크: 사진이 모두 세로(3:4)라 칸도 세로로. 첫 칸만 2×2로 크게, 잘리지 않게 ── */
 .spots {
   margin: 0 var(--gutter);
   padding-top: 44px;
@@ -333,44 +334,46 @@
   white-space: nowrap;
 }
 
+/* 폰 2칸: 큰 칸 1 + 작은 칸 8 = 4줄 / 넓은 화면 4칸: 큰 칸(2×2) + 작은 칸 8 = 3줄, 빈칸 없음 */
 .mosaic {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  grid-auto-rows: 168px;
-  grid-auto-flow: dense;
-  gap: 28px 10px;
+  gap: 26px 10px;
 }
 
 .tile {
+  display: flex;
   min-width: 0;
 }
 
 .tile[data-size='big'] {
   grid-column: span 2;
-  grid-row: span 2;
-}
-
-.tile[data-size='wide'] {
-  grid-column: span 2;
 }
 
 .tileLink {
   display: flex;
+  flex: 1;
   flex-direction: column;
-  height: 100%;
+  min-width: 0;
   text-decoration: none;
 }
 
 .tileFrame {
+  display: block;
   position: relative;
-  flex: 1 1 auto;
-  min-height: 0;
+  aspect-ratio: 3 / 4;
   overflow: hidden;
   border-radius: 4px;
   background: var(--paper-deep);
 }
 
+.tile[data-size='big'] .tileFrame {
+  aspect-ratio: 4 / 5;
+}
+
 .tileImg {
+  position: absolute;
+  inset: 0;
   width: 100%;
   height: 100%;
   transition: transform 500ms var(--ease-out);
@@ -380,7 +383,7 @@
   display: flex;
   align-items: baseline;
   gap: 8px;
-  margin-top: 8px;
+  margin-top: 10px;
   font-size: 16px;
   font-weight: 700;
   letter-spacing: -0.03em;
@@ -404,34 +407,20 @@
 
 @media (min-width: 720px) {
   .mosaic {
-    grid-template-columns: repeat(6, minmax(0, 1fr));
-    grid-auto-rows: 210px;
-    gap: 36px 14px;
-  }
-
-  .tile,
-  .tile[data-size='std'] {
-    grid-column: span 2;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 36px 16px;
   }
 
   .tile[data-size='big'] {
-    grid-column: span 4;
-    grid-row: span 2;
-  }
-
-  .tile[data-size='tall'] {
     grid-column: span 2;
     grid-row: span 2;
   }
 
-  .tile[data-size='wide'] {
-    grid-column: span 3;
-  }
-}
-
-@media (min-width: 1280px) {
-  .mosaic {
-    grid-auto-rows: 260px;
+  /* 큰 칸은 두 줄 높이를 채운다(이름 줄 포함) */
+  .tile[data-size='big'] .tileFrame {
+    aspect-ratio: auto;
+    flex: 1 1 auto;
+    min-height: 0;
   }
 }
 

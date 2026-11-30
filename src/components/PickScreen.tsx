@@ -27,8 +27,8 @@ export function PickScreen({ spot, mode, back, today, date, hour, onChange }: Pr
         <figure className={styles.figure}>
           {mode === 'vr' ? (
             <>
-              <img className={`${styles.photo} ${styles.pano}`} src={`${import.meta.env.BASE_URL}${spot.pano.src}`} alt="" />
-              <span className={styles.panoBadge}>360° 원본 미리보기</span>
+              <img className={`${styles.photo} ${styles.pano}`} src={`${import.meta.env.BASE_URL}${spot.pano.view}`} alt="" />
+              <span className={styles.panoBadge}>360° 사진의 한 방향 · 만들면 사방을 둘러볼 수 있어요</span>
               <figcaption className={styles.credit}>360° 원본: 한국체육산업개발 사이버 투어</figcaption>
             </>
           ) : (
